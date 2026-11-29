@@ -152,7 +152,7 @@ list_beautify_docker_ps() {
     } | column_if_available
 }
 
-docker_clean_all() {
+docker_purge_dir() {
     local deploy_dir="${1:-}"
     
     clear
@@ -227,4 +227,4 @@ docker_clean_all() {
     esac
 }
 
-docker_clean_all "${1:-}"
+docker_purge_dir "${1:-}"
