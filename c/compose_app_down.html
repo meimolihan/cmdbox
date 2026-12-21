@@ -32,7 +32,7 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="compose_app_down 命令">
     <meta name="twitter:description" content="Docker Compose 应用一键停止脚本 - 最专业的命令大全，值得收藏的命令速查手册。">
-    <link rel="stylesheet" type="text/css" href="../css/index.css?v=3644f185725f6709">
+    <link rel="stylesheet" type="text/css" href="../css/index.css?v=3644f185805e8629">
     <!-- WOW.js 动画依赖 -->
     <link rel="stylesheet" type="text/css" href="../assets/animate.min.css">
     <!-- 跳转到主内容（无障碍） -->
@@ -146,7 +146,7 @@
         color: #c9d1d9 !important;
       }
     </style>
-    <script src="../js/dt.js?v=3644f185725f6709"></script>
+    <script src="../js/dt.js?v=3644f185805e8629"></script>
     <!-- 壁纸切换功能 -->
     <style>
       /* 壁纸背景层 - 独立 fixed 层解决移动端 background-attachment:fixed bug */
@@ -1102,7 +1102,7 @@ function syncWallpaperUI(isOn) {
       </div>
   </div>
 </div>
-<script type="text/javascript" src="../js/copy-to-clipboard.js?v=3644f185725f6709"></script>
+<script type="text/javascript" src="../js/copy-to-clipboard.js?v=3644f185805e8629"></script>
 
 <style>
 /* 壁纸模式详情页 - body 顶部间距 */
@@ -1228,19 +1228,20 @@ class MarkdownStyle extends HTMLElement {
 }
 customElements.define('markdown-style', MarkdownStyle);</script><markdown-style style="max-width: 960px; margin: 0 auto 60px auto; padding: 8px;" class="markdown-style">
 <h2 id="补充说明"><a class="anchor" aria-hidden="true" tabindex="-1" href="#补充说明"><span class="octicon octicon-link"></span></a>补充说明</h2>
-<pre class="language-shell"><code class="language-shell code-highlight"><span class="code-line line-number" line="1"><span class="token function">bash</span> <span class="token operator">&#x3C;</span><span class="token punctuation">(</span><span class="token function">curl</span> <span class="token parameter variable">-sSL</span> https://gitee.com/meimolihan/cmdbox/raw/master/sh/compose_app_down.sh<span class="token punctuation">)</span> /vol1/1000/compose/bark
-</span></code><div onclick="copied(this)" data-code="bash <(curl -sSL https://gitee.com/meimolihan/cmdbox/raw/master/sh/compose_app_down.sh) /vol1/1000/compose/bark
+<pre class="language-shell"><code class="language-shell code-highlight"><span class="code-line line-number" line="1"><span class="token function">bash</span> <span class="token operator">&#x3C;</span><span class="token punctuation">(</span><span class="token function">curl</span> <span class="token parameter variable">-sSL</span> https://gitee.com/meimolihan/cmdbox/raw/master/sh/compose_app_down.sh<span class="token punctuation">)</span> <span class="token parameter variable">-y</span> /vol1/1000/compose/bark
+</span></code><div onclick="copied(this)" data-code="bash <(curl -sSL https://gitee.com/meimolihan/cmdbox/raw/master/sh/compose_app_down.sh) -y /vol1/1000/compose/bark
 " class="copied" style="opacity:1!important;visibility:visible!important;display:flex!important;"><svg class="octicon-copy" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"></path><path fill-rule="evenodd" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"></path></svg><svg class="octicon-check" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"></path></svg></div></pre>
-<pre class="language-shell"><code class="language-shell code-highlight"><span class="code-line line-number" line="1"><span class="token function">bash</span> <span class="token operator">&#x3C;</span><span class="token punctuation">(</span><span class="token function">curl</span> <span class="token parameter variable">-sSL</span> <span class="token punctuation">..</span>/sh/compose_app_down.sh<span class="token punctuation">)</span> /vol1/1000/compose/bark/docker-compose.yml
-</span></code><div onclick="copied(this)" data-code="bash <(curl -sSL ../sh/compose_app_down.sh) /vol1/1000/compose/bark/docker-compose.yml
+<pre class="language-shell"><code class="language-shell code-highlight"><span class="code-line line-number" line="1"><span class="token function">bash</span> <span class="token operator">&#x3C;</span><span class="token punctuation">(</span><span class="token function">curl</span> <span class="token parameter variable">-sSL</span> <span class="token punctuation">..</span>/sh/compose_app_down.sh<span class="token punctuation">)</span> /vol1/1000/compose/bark/docker-compose.yml <span class="token parameter variable">-y</span>
+</span></code><div onclick="copied(this)" data-code="bash <(curl -sSL ../sh/compose_app_down.sh) /vol1/1000/compose/bark/docker-compose.yml -y
 " class="copied" style="opacity:1!important;visibility:visible!important;display:flex!important;"><svg class="octicon-copy" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"></path><path fill-rule="evenodd" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"></path></svg><svg class="octicon-check" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"></path></svg></div></pre>
-<p>该脚本用于停止 Docker Compose 应用，支持传入项目目录或 Compose 文件路径；不传参数时进入交互模式，直接回车使用当前目录。脚本会删除当前项目的容器和网络，但保留数据卷，最后展示容器状态。</p>
+<p>该脚本用于停止 Docker Compose 应用，支持传入项目目录或 Compose 文件路径；不传参数时进入交互模式，直接回车使用当前目录。脚本会删除当前项目的容器和网络，但保留数据卷，最后展示容器状态；使用 <code>-y</code> 或 <code>--yes</code> 可跳过二次确认直接执行删除操作。</p>
 <h3 id="功能特点"><a class="anchor" aria-hidden="true" tabindex="-1" href="#功能特点"><span class="octicon octicon-link"></span></a>功能特点</h3>
 <ul>
   <li>自动查找：目录模式下依次查找 <code>docker-compose.yml</code>、<code>docker-compose.yaml</code>、<code>compose.yml</code>、<code>compose.yaml</code></li>
   <li>统一调用：兼容 <code>docker-compose</code> 与 <code>docker compose</code></li>
   <li>服务识别：通过 <code>config --services</code> 读取 Compose 项目中的服务列表</li>
   <li>二次确认：默认需要输入 <code>y</code> 确认后才会执行停止操作</li>
+  <li>免确认模式：传入 <code>-y</code> 或 <code>--yes</code> 可跳过确认，直接执行删除操作</li>
   <li>一键停止：执行 <code>down</code> 停止并删除容器和网络，数据卷不会被删除</li>
   <li>状态展示：停止后逐项输出服务名称、容器名称、容器状态和容器端口</li>
   <li>交互返回：交互输入时输入 <code>0</code> 可取消并返回</li>
@@ -1262,6 +1263,11 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
       <td>当前目录</td>
     </tr>
     <tr>
+      <td><code>-y</code>, <code>--yes</code></td>
+      <td>跳过二次确认，直接执行停止删除操作</td>
+      <td>关闭</td>
+    </tr>
+    <tr>
       <td><code>-h</code>, <code>--help</code></td>
       <td>显示帮助</td>
       <td>无</td>
@@ -1270,11 +1276,11 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 </table>
 <h3 id="使用流程"><a class="anchor" aria-hidden="true" tabindex="-1" href="#使用流程"><span class="octicon octicon-link"></span></a>使用流程</h3>
 <ol>
-  <li>传入项目目录、Compose 文件路径，或不传参数进入交互模式。</li>
+  <li>传入项目目录、Compose 文件路径、<code>-y</code>、<code>--yes</code>，或不传参数进入交互模式。</li>
   <li>脚本检查 <code>docker</code> 或 <code>docker-compose</code> 命令是否可用。</li>
   <li>解析并规范化 Compose 文件路径。</li>
   <li>读取项目服务列表。</li>
-  <li>显示待停止服务并等待确认。</li>
+  <li>显示待停止服务；默认等待确认，传入 <code>-y</code> 或 <code>--yes</code> 时直接继续。</li>
   <li>删除容器和网络，输出停止后容器状态并在完成后进入退出流程。</li>
 </ol>
 <h3 id="注意事项"><a class="anchor" aria-hidden="true" tabindex="-1" href="#注意事项"><span class="octicon octicon-link"></span></a>注意事项</h3>
@@ -1282,6 +1288,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
   <li>需要已安装 Docker 或 Docker Compose。</li>
   <li>目录模式下只会查找四种常见 Compose 文件名。</li>
   <li><code>down</code> 会删除容器和网络，但默认保留数据卷。</li>
+  <li><code>-y</code>、<code>--yes</code> 可放在任意位置，适合脚本自动化调用；使用前请确认目标项目无误。</li>
   <li>交互步骤输入 <code>0</code> 可取消当前操作；停止确认步骤输入非 <code>y</code> 的内容也会取消。</li>
 </ul>
 <hr>
@@ -1442,273 +1449,292 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 </span><span class="code-line line-number" line="154"><span class="token function-name function">usage</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
 </span><span class="code-line line-number" line="155">    <span class="token function">cat</span> <span class="token operator">&#x3C;&#x3C;</span><span class="token string">EOF
 </span></span><span class="code-line line-number" line="156"><span class="token string">用法：
-</span></span><span class="code-line line-number" line="157"><span class="token string">  <span class="token variable">$0</span> [项目目录或 Compose 文件]
-</span></span><span class="code-line line-number" line="158"><span class="token string">  <span class="token variable">$0</span>
+</span></span><span class="code-line line-number" line="157"><span class="token string">  <span class="token variable">$0</span> [-y] [项目目录或 Compose 文件]
+</span></span><span class="code-line line-number" line="158"><span class="token string">  <span class="token variable">$0</span> -y
 </span></span><span class="code-line line-number" line="159"><span class="token string">
 </span></span><span class="code-line line-number" line="160"><span class="token string">说明：
 </span></span><span class="code-line line-number" line="161"><span class="token string">  不传参数时进入交互模式；直接回车使用当前目录。
 </span></span><span class="code-line line-number" line="162"><span class="token string">  脚本将停止并删除当前 Compose 项目的容器和网络，然后查看状态。
-</span></span><span class="code-line line-number" line="163"><span class="token string">  交互输入中输入 0 可取消。
-</span></span><span class="code-line line-number" line="164"><span class="token string">EOF</span>
-</span><span class="code-line line-number" line="165"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="166">
-</span><span class="code-line line-number" line="167"><span class="token assign-left variable">INPUT_PATH</span><span class="token operator">=</span><span class="token string">""</span>
-</span><span class="code-line line-number" line="168"><span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">""</span>
-</span><span class="code-line line-number" line="169"><span class="token assign-left variable">PROJECT_NAME</span><span class="token operator">=</span><span class="token string">""</span>
-</span><span class="code-line line-number" line="170"><span class="token assign-left variable">SERVICE_NAMES</span><span class="token operator">=</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="171">
-</span><span class="code-line line-number" line="172"><span class="token function-name function">parse_args</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="173">    <span class="token builtin class-name">local</span> input_path
-</span><span class="code-line line-number" line="174">
-</span><span class="code-line line-number" line="175">    <span class="token keyword">case</span> <span class="token string">"<span class="token variable">${1<span class="token operator">:-</span>}</span>"</span> <span class="token keyword">in</span>
-</span><span class="code-line line-number" line="176">        -h<span class="token operator">|</span>--help<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="177">            usage
-</span><span class="code-line line-number" line="178">            exit_script
-</span><span class="code-line line-number" line="179">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="180">    <span class="token keyword">esac</span>
-</span><span class="code-line line-number" line="181">
-</span><span class="code-line line-number" line="182">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token variable">$#</span> <span class="token parameter variable">-gt</span> <span class="token number">1</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="183">        die <span class="token string">"参数过多，最多只接受一个路径参数"</span>
-</span><span class="code-line line-number" line="184">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="185">
-</span><span class="code-line line-number" line="186">    <span class="token assign-left variable">INPUT_PATH</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${1<span class="token operator">:-</span>}</span>"</span>
-</span><span class="code-line line-number" line="187">
-</span><span class="code-line line-number" line="188">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-z</span> <span class="token string">"<span class="token variable">$INPUT_PATH</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="189">        <span class="token function">clear</span>
-</span><span class="code-line line-number" line="190">        <span class="token builtin class-name">echo</span>
-</span><span class="code-line line-number" line="191">        section <span class="token string">"选择 Compose 项目"</span>
-</span><span class="code-line line-number" line="192">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"直接回车使用当前目录：<span class="token variable">${gl_lan}</span><span class="token variable">${<span class="token environment constant">PWD</span>}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="193">        <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> <span class="token parameter variable">-e</span> <span class="token parameter variable">-p</span> <span class="token string">"请输入项目目录或 docker-compose 文件路径："</span> input_path
-</span><span class="code-line line-number" line="194">        <span class="token assign-left variable">input_path</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>trim_space <span class="token string">"<span class="token variable">$input_path</span>"</span><span class="token variable">)</span></span>
+</span></span><span class="code-line line-number" line="163"><span class="token string">  -y、--yes 可放在任意位置，跳过二次确认直接执行删除操作。
+</span></span><span class="code-line line-number" line="164"><span class="token string">  交互输入中输入 0 可取消。
+</span></span><span class="code-line line-number" line="165"><span class="token string">EOF</span>
+</span><span class="code-line line-number" line="166"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="167">
+</span><span class="code-line line-number" line="168"><span class="token assign-left variable">AUTO_CONFIRM</span><span class="token operator">=</span>false
+</span><span class="code-line line-number" line="169"><span class="token assign-left variable">INPUT_PATH</span><span class="token operator">=</span><span class="token string">""</span>
+</span><span class="code-line line-number" line="170"><span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">""</span>
+</span><span class="code-line line-number" line="171"><span class="token assign-left variable">PROJECT_NAME</span><span class="token operator">=</span><span class="token string">""</span>
+</span><span class="code-line line-number" line="172"><span class="token assign-left variable">SERVICE_NAMES</span><span class="token operator">=</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="173">
+</span><span class="code-line line-number" line="174"><span class="token function-name function">parse_args</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="175">    <span class="token builtin class-name">local</span> arg
+</span><span class="code-line line-number" line="176">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">input_path</span><span class="token operator">=</span><span class="token string">""</span>
+</span><span class="code-line line-number" line="177">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">path_count</span><span class="token operator">=</span><span class="token number">0</span>
+</span><span class="code-line line-number" line="178">
+</span><span class="code-line line-number" line="179">    <span class="token keyword">for</span> <span class="token for-or-select variable">arg</span> <span class="token keyword">in</span> <span class="token string">"<span class="token variable">$@</span>"</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
+</span><span class="code-line line-number" line="180">        <span class="token keyword">case</span> <span class="token string">"<span class="token variable">$arg</span>"</span> <span class="token keyword">in</span>
+</span><span class="code-line line-number" line="181">            -h<span class="token operator">|</span>--help<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="182">                usage
+</span><span class="code-line line-number" line="183">                exit_script
+</span><span class="code-line line-number" line="184">                <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="185">            -y<span class="token operator">|</span>--yes<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="186">                <span class="token assign-left variable">AUTO_CONFIRM</span><span class="token operator">=</span>true
+</span><span class="code-line line-number" line="187">                <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="188">            -*<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="189">                die <span class="token string">"未知参数：<span class="token variable">$arg</span>"</span>
+</span><span class="code-line line-number" line="190">                <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="191">            *<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="192">                <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$path_count</span>"</span> <span class="token parameter variable">-ge</span> <span class="token number">1</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="193">                    die <span class="token string">"参数过多，最多只接受一个路径参数"</span>
+</span><span class="code-line line-number" line="194">                <span class="token keyword">fi</span>
 </span><span class="code-line line-number" line="195">
-</span><span class="code-line line-number" line="196">        <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$input_path</span>"</span> <span class="token operator">==</span> <span class="token string">"0"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="197">            cancel_return <span class="token operator">||</span> <span class="token builtin class-name">return</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="198">        <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="199">
-</span><span class="code-line line-number" line="200">        <span class="token assign-left variable">INPUT_PATH</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${input_path<span class="token operator">:-</span>$PWD}</span>"</span>
-</span><span class="code-line line-number" line="201">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="202">
-</span><span class="code-line line-number" line="203">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$INPUT_PATH</span>"</span> <span class="token operator">==</span> <span class="token string">"0"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="204">        cancel_return <span class="token operator">||</span> <span class="token builtin class-name">return</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="205">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="206"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="207">
-</span><span class="code-line line-number" line="208"><span class="token function-name function">resolve_compose_file</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="209">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">input</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
-</span><span class="code-line line-number" line="210">    <span class="token builtin class-name">local</span> <span class="token function">file</span>
-</span><span class="code-line line-number" line="211">
-</span><span class="code-line line-number" line="212">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token operator">!</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">$input</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="213">        die <span class="token string">"路径不存在：<span class="token variable">$input</span>"</span>
-</span><span class="code-line line-number" line="214">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="215">
-</span><span class="code-line line-number" line="216">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-d</span> <span class="token string">"<span class="token variable">$input</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="217">        <span class="token keyword">for</span> <span class="token for-or-select variable">file</span> <span class="token keyword">in</span> docker-compose.yml docker-compose.yaml compose.yml compose.yaml<span class="token punctuation">;</span> <span class="token keyword">do</span>
-</span><span class="code-line line-number" line="218">            <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-f</span> <span class="token string">"<span class="token variable">$input</span>/<span class="token variable">$file</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="219">                <span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$input</span>/<span class="token variable">$file</span>"</span>
-</span><span class="code-line line-number" line="220">                <span class="token builtin class-name">return</span> <span class="token number">0</span>
-</span><span class="code-line line-number" line="221">            <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="222">        <span class="token keyword">done</span>
-</span><span class="code-line line-number" line="223">
-</span><span class="code-line line-number" line="224">        die <span class="token string">"目录中未找到 docker-compose.yml、docker-compose.yaml、compose.yml 或 compose.yaml：<span class="token variable">$input</span>"</span>
-</span><span class="code-line line-number" line="225">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="226">
-</span><span class="code-line line-number" line="227">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-f</span> <span class="token string">"<span class="token variable">$input</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="228">        <span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$input</span>"</span>
-</span><span class="code-line line-number" line="229">        <span class="token builtin class-name">return</span> <span class="token number">0</span>
-</span><span class="code-line line-number" line="230">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="231">
-</span><span class="code-line line-number" line="232">    die <span class="token string">"不是有效文件或目录：<span class="token variable">$input</span>"</span>
-</span><span class="code-line line-number" line="233"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="234">
-</span><span class="code-line line-number" line="235"><span class="token function-name function">normalize_compose_path</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="236">    <span class="token builtin class-name">local</span> compose_dir
-</span><span class="code-line line-number" line="237">    <span class="token builtin class-name">local</span> compose_name
-</span><span class="code-line line-number" line="238">
-</span><span class="code-line line-number" line="239">    <span class="token assign-left variable">compose_dir</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">cd</span> <span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token function">dirname</span> <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span><span class="token variable">)</span></span>"</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">pwd</span> <span class="token parameter variable">-P</span><span class="token variable">)</span></span> <span class="token operator">||</span> die <span class="token string">"无法定位 Compose 目录：<span class="token variable">$COMPOSE_FILE</span>"</span>
-</span><span class="code-line line-number" line="240">    <span class="token assign-left variable">compose_name</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">basename</span> <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span><span class="token variable">)</span></span>
-</span><span class="code-line line-number" line="241">    <span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$compose_dir</span>/<span class="token variable">$compose_name</span>"</span>
-</span><span class="code-line line-number" line="242">    <span class="token assign-left variable">PROJECT_NAME</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">basename</span> <span class="token string">"<span class="token variable">$compose_dir</span>"</span><span class="token variable">)</span></span>
-</span><span class="code-line line-number" line="243"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="244">
-</span><span class="code-line line-number" line="245"><span class="token function-name function">load_services</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="246">    <span class="token builtin class-name">local</span> services_output
-</span><span class="code-line line-number" line="247">    <span class="token builtin class-name">local</span> <span class="token function">service</span>
+</span><span class="code-line line-number" line="196">                <span class="token assign-left variable">INPUT_PATH</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$arg</span>"</span>
+</span><span class="code-line line-number" line="197">                <span class="token assign-left variable">path_count</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$((</span>path_count <span class="token operator">+</span> <span class="token number">1</span><span class="token variable">))</span></span>
+</span><span class="code-line line-number" line="198">                <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="199">        <span class="token keyword">esac</span>
+</span><span class="code-line line-number" line="200">    <span class="token keyword">done</span>
+</span><span class="code-line line-number" line="201">
+</span><span class="code-line line-number" line="202">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-z</span> <span class="token string">"<span class="token variable">$INPUT_PATH</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="203">        <span class="token function">clear</span>
+</span><span class="code-line line-number" line="204">        <span class="token builtin class-name">echo</span>
+</span><span class="code-line line-number" line="205">        section <span class="token string">"选择 Compose 项目"</span>
+</span><span class="code-line line-number" line="206">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"直接回车使用当前目录：<span class="token variable">${gl_lan}</span><span class="token variable">${<span class="token environment constant">PWD</span>}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="207">        <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> <span class="token parameter variable">-e</span> <span class="token parameter variable">-p</span> <span class="token string">"请输入项目目录或 docker-compose 文件路径："</span> input_path
+</span><span class="code-line line-number" line="208">        <span class="token assign-left variable">input_path</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>trim_space <span class="token string">"<span class="token variable">$input_path</span>"</span><span class="token variable">)</span></span>
+</span><span class="code-line line-number" line="209">
+</span><span class="code-line line-number" line="210">        <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$input_path</span>"</span> <span class="token operator">==</span> <span class="token string">"0"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="211">            cancel_return <span class="token operator">||</span> <span class="token builtin class-name">return</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="212">        <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="213">
+</span><span class="code-line line-number" line="214">        <span class="token assign-left variable">INPUT_PATH</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${input_path<span class="token operator">:-</span>$PWD}</span>"</span>
+</span><span class="code-line line-number" line="215">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="216">
+</span><span class="code-line line-number" line="217">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$INPUT_PATH</span>"</span> <span class="token operator">==</span> <span class="token string">"0"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="218">        cancel_return <span class="token operator">||</span> <span class="token builtin class-name">return</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="219">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="220"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="221">
+</span><span class="code-line line-number" line="222"><span class="token function-name function">resolve_compose_file</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="223">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">input</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
+</span><span class="code-line line-number" line="224">    <span class="token builtin class-name">local</span> <span class="token function">file</span>
+</span><span class="code-line line-number" line="225">
+</span><span class="code-line line-number" line="226">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token operator">!</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">$input</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="227">        die <span class="token string">"路径不存在：<span class="token variable">$input</span>"</span>
+</span><span class="code-line line-number" line="228">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="229">
+</span><span class="code-line line-number" line="230">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-d</span> <span class="token string">"<span class="token variable">$input</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="231">        <span class="token keyword">for</span> <span class="token for-or-select variable">file</span> <span class="token keyword">in</span> docker-compose.yml docker-compose.yaml compose.yml compose.yaml<span class="token punctuation">;</span> <span class="token keyword">do</span>
+</span><span class="code-line line-number" line="232">            <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-f</span> <span class="token string">"<span class="token variable">$input</span>/<span class="token variable">$file</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="233">                <span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$input</span>/<span class="token variable">$file</span>"</span>
+</span><span class="code-line line-number" line="234">                <span class="token builtin class-name">return</span> <span class="token number">0</span>
+</span><span class="code-line line-number" line="235">            <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="236">        <span class="token keyword">done</span>
+</span><span class="code-line line-number" line="237">
+</span><span class="code-line line-number" line="238">        die <span class="token string">"目录中未找到 docker-compose.yml、docker-compose.yaml、compose.yml 或 compose.yaml：<span class="token variable">$input</span>"</span>
+</span><span class="code-line line-number" line="239">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="240">
+</span><span class="code-line line-number" line="241">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-f</span> <span class="token string">"<span class="token variable">$input</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="242">        <span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$input</span>"</span>
+</span><span class="code-line line-number" line="243">        <span class="token builtin class-name">return</span> <span class="token number">0</span>
+</span><span class="code-line line-number" line="244">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="245">
+</span><span class="code-line line-number" line="246">    die <span class="token string">"不是有效文件或目录：<span class="token variable">$input</span>"</span>
+</span><span class="code-line line-number" line="247"><span class="token punctuation">}</span>
 </span><span class="code-line line-number" line="248">
-</span><span class="code-line line-number" line="249">    <span class="token assign-left variable">SERVICE_NAMES</span><span class="token operator">=</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="250">
-</span><span class="code-line line-number" line="251">    <span class="token keyword">if</span> <span class="token operator">!</span> <span class="token assign-left variable">services_output</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>docker_compose_run <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span> config <span class="token parameter variable">--services</span><span class="token variable">)</span></span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="252">        log_error <span class="token string">"无法读取 Compose 服务，请检查配置文件"</span>
-</span><span class="code-line line-number" line="253">        <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-n</span> <span class="token string">"<span class="token variable">$services_output</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">echo</span> <span class="token string">"<span class="token variable">$services_output</span>"</span> <span class="token operator">></span><span class="token file-descriptor important">&#x26;2</span>
-</span><span class="code-line line-number" line="254">        <span class="token builtin class-name">return</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="255">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="256">
-</span><span class="code-line line-number" line="257">    <span class="token keyword">while</span> <span class="token assign-left variable"><span class="token environment constant">IFS</span></span><span class="token operator">=</span> <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> <span class="token function">service</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
-</span><span class="code-line line-number" line="258">        <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-z</span> <span class="token string">"<span class="token variable">$service</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">continue</span>
-</span><span class="code-line line-number" line="259">        <span class="token assign-left variable">SERVICE_NAMES</span><span class="token operator">+=</span><span class="token punctuation">(</span><span class="token string">"<span class="token variable">$service</span>"</span><span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="260">    <span class="token keyword">done</span> <span class="token operator">&#x3C;&#x3C;&#x3C;</span><span class="token string">"<span class="token variable">$services_output</span>"</span>
-</span><span class="code-line line-number" line="261">
-</span><span class="code-line line-number" line="262">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">${<span class="token operator">#</span>SERVICE_NAMES<span class="token punctuation">[</span>@<span class="token punctuation">]</span>}</span>"</span> <span class="token parameter variable">-eq</span> <span class="token number">0</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="263">        log_error <span class="token string">"无法读取 Compose 服务，请检查配置文件"</span>
-</span><span class="code-line line-number" line="264">        <span class="token builtin class-name">return</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="265">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="266"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="267">
-</span><span class="code-line line-number" line="268"><span class="token function-name function">translate_status</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="269">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">status</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
+</span><span class="code-line line-number" line="249"><span class="token function-name function">normalize_compose_path</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="250">    <span class="token builtin class-name">local</span> compose_dir
+</span><span class="code-line line-number" line="251">    <span class="token builtin class-name">local</span> compose_name
+</span><span class="code-line line-number" line="252">
+</span><span class="code-line line-number" line="253">    <span class="token assign-left variable">compose_dir</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">cd</span> <span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token function">dirname</span> <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span><span class="token variable">)</span></span>"</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">pwd</span> <span class="token parameter variable">-P</span><span class="token variable">)</span></span> <span class="token operator">||</span> die <span class="token string">"无法定位 Compose 目录：<span class="token variable">$COMPOSE_FILE</span>"</span>
+</span><span class="code-line line-number" line="254">    <span class="token assign-left variable">compose_name</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">basename</span> <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span><span class="token variable">)</span></span>
+</span><span class="code-line line-number" line="255">    <span class="token assign-left variable">COMPOSE_FILE</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$compose_dir</span>/<span class="token variable">$compose_name</span>"</span>
+</span><span class="code-line line-number" line="256">    <span class="token assign-left variable">PROJECT_NAME</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">basename</span> <span class="token string">"<span class="token variable">$compose_dir</span>"</span><span class="token variable">)</span></span>
+</span><span class="code-line line-number" line="257"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="258">
+</span><span class="code-line line-number" line="259"><span class="token function-name function">load_services</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="260">    <span class="token builtin class-name">local</span> services_output
+</span><span class="code-line line-number" line="261">    <span class="token builtin class-name">local</span> <span class="token function">service</span>
+</span><span class="code-line line-number" line="262">
+</span><span class="code-line line-number" line="263">    <span class="token assign-left variable">SERVICE_NAMES</span><span class="token operator">=</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="264">
+</span><span class="code-line line-number" line="265">    <span class="token keyword">if</span> <span class="token operator">!</span> <span class="token assign-left variable">services_output</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>docker_compose_run <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span> config <span class="token parameter variable">--services</span><span class="token variable">)</span></span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="266">        log_error <span class="token string">"无法读取 Compose 服务，请检查配置文件"</span>
+</span><span class="code-line line-number" line="267">        <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-n</span> <span class="token string">"<span class="token variable">$services_output</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">echo</span> <span class="token string">"<span class="token variable">$services_output</span>"</span> <span class="token operator">></span><span class="token file-descriptor important">&#x26;2</span>
+</span><span class="code-line line-number" line="268">        <span class="token builtin class-name">return</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="269">    <span class="token keyword">fi</span>
 </span><span class="code-line line-number" line="270">
-</span><span class="code-line line-number" line="271">    <span class="token keyword">case</span> <span class="token string">"<span class="token variable">$status</span>"</span> <span class="token keyword">in</span>
-</span><span class="code-line line-number" line="272">        Up*<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="273">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_lv}</span>运行中<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="274">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="275">        Exited*<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="276">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_hong}</span>已停止<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="277">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="278">        Restarting*<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="279">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_huang}</span>重启中<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="280">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="281">        Paused*<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="282">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_huang}</span>已暂停<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="283">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="284">        Dead*<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="285">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_hong}</span>异常<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="286">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="287">        Created*<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="288">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_lan}</span>已创建<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="289">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="290">        *<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="291">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_hui}</span><span class="token variable">${status}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="292">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="293">    <span class="token keyword">esac</span>
-</span><span class="code-line line-number" line="294"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="295">
-</span><span class="code-line line-number" line="296"><span class="token function-name function">show_empty_service</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="297">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">service</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
-</span><span class="code-line line-number" line="298">
-</span><span class="code-line line-number" line="299">    <span class="token builtin class-name">printf</span> <span class="token string">'服务名称：%-20s\n'</span> <span class="token string">"<span class="token variable">$service</span>"</span>
-</span><span class="code-line line-number" line="300">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器名称：<span class="token variable">${gl_hui}</span>无<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="301">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器状态：<span class="token variable">${gl_huang}</span>未创建/已删除<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="302">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器端口：<span class="token variable">${gl_hui}</span>无<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="303"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="304">
-</span><span class="code-line line-number" line="305"><span class="token function-name function">show_container_info</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="306">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">service</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
-</span><span class="code-line line-number" line="307">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">container_info</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$2</span>"</span>
-</span><span class="code-line line-number" line="308">    <span class="token builtin class-name">local</span> name
-</span><span class="code-line line-number" line="309">    <span class="token builtin class-name">local</span> status
-</span><span class="code-line line-number" line="310">    <span class="token builtin class-name">local</span> ports
-</span><span class="code-line line-number" line="311">    <span class="token builtin class-name">local</span> cn_status
+</span><span class="code-line line-number" line="271">    <span class="token keyword">while</span> <span class="token assign-left variable"><span class="token environment constant">IFS</span></span><span class="token operator">=</span> <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> <span class="token function">service</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
+</span><span class="code-line line-number" line="272">        <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-z</span> <span class="token string">"<span class="token variable">$service</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">continue</span>
+</span><span class="code-line line-number" line="273">        <span class="token assign-left variable">SERVICE_NAMES</span><span class="token operator">+=</span><span class="token punctuation">(</span><span class="token string">"<span class="token variable">$service</span>"</span><span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="274">    <span class="token keyword">done</span> <span class="token operator">&#x3C;&#x3C;&#x3C;</span><span class="token string">"<span class="token variable">$services_output</span>"</span>
+</span><span class="code-line line-number" line="275">
+</span><span class="code-line line-number" line="276">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">${<span class="token operator">#</span>SERVICE_NAMES<span class="token punctuation">[</span>@<span class="token punctuation">]</span>}</span>"</span> <span class="token parameter variable">-eq</span> <span class="token number">0</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="277">        log_error <span class="token string">"无法读取 Compose 服务，请检查配置文件"</span>
+</span><span class="code-line line-number" line="278">        <span class="token builtin class-name">return</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="279">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="280"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="281">
+</span><span class="code-line line-number" line="282"><span class="token function-name function">translate_status</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="283">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">status</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
+</span><span class="code-line line-number" line="284">
+</span><span class="code-line line-number" line="285">    <span class="token keyword">case</span> <span class="token string">"<span class="token variable">$status</span>"</span> <span class="token keyword">in</span>
+</span><span class="code-line line-number" line="286">        Up*<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="287">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_lv}</span>运行中<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="288">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="289">        Exited*<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="290">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_hong}</span>已停止<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="291">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="292">        Restarting*<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="293">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_huang}</span>重启中<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="294">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="295">        Paused*<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="296">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_huang}</span>已暂停<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="297">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="298">        Dead*<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="299">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_hong}</span>异常<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="300">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="301">        Created*<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="302">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_lan}</span>已创建<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="303">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="304">        *<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="305">            <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_hui}</span><span class="token variable">${status}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="306">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="307">    <span class="token keyword">esac</span>
+</span><span class="code-line line-number" line="308"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="309">
+</span><span class="code-line line-number" line="310"><span class="token function-name function">show_empty_service</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="311">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">service</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
 </span><span class="code-line line-number" line="312">
-</span><span class="code-line line-number" line="313">    <span class="token keyword">while</span> <span class="token assign-left variable"><span class="token environment constant">IFS</span></span><span class="token operator">=</span><span class="token string">'|'</span> <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> name status ports<span class="token punctuation">;</span> <span class="token keyword">do</span>
-</span><span class="code-line line-number" line="314">        <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-z</span> <span class="token string">"<span class="token variable">$name</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">continue</span>
-</span><span class="code-line line-number" line="315">
-</span><span class="code-line line-number" line="316">        <span class="token assign-left variable">cn_status</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>translate_status <span class="token string">"<span class="token variable">$status</span>"</span><span class="token variable">)</span></span>
-</span><span class="code-line line-number" line="317">
-</span><span class="code-line line-number" line="318">        <span class="token builtin class-name">printf</span> <span class="token string">'服务名称：%-20s\n'</span> <span class="token string">"<span class="token variable">$service</span>"</span>
-</span><span class="code-line line-number" line="319">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器名称：<span class="token variable">${gl_lan}</span><span class="token variable">${name}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="320">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器状态：<span class="token variable">${cn_status}</span>"</span>
-</span><span class="code-line line-number" line="321">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器端口：<span class="token variable">${ports<span class="token operator">:-</span>无}</span>"</span>
-</span><span class="code-line line-number" line="322">    <span class="token keyword">done</span> <span class="token operator">&#x3C;&#x3C;&#x3C;</span><span class="token string">"<span class="token variable">$container_info</span>"</span>
-</span><span class="code-line line-number" line="323"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="324">
-</span><span class="code-line line-number" line="325"><span class="token function-name function">show_compose_status</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="326">    <span class="token builtin class-name">local</span> <span class="token function">service</span>
-</span><span class="code-line line-number" line="327">    <span class="token builtin class-name">local</span> container_info
-</span><span class="code-line line-number" line="328">
-</span><span class="code-line line-number" line="329">    <span class="token builtin class-name">echo</span>
-</span><span class="code-line line-number" line="330">    section <span class="token string">"查看容器状态"</span>
+</span><span class="code-line line-number" line="313">    <span class="token builtin class-name">printf</span> <span class="token string">'服务名称：%-20s\n'</span> <span class="token string">"<span class="token variable">$service</span>"</span>
+</span><span class="code-line line-number" line="314">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器名称：<span class="token variable">${gl_hui}</span>无<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="315">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器状态：<span class="token variable">${gl_huang}</span>未创建/已删除<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="316">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器端口：<span class="token variable">${gl_hui}</span>无<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="317"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="318">
+</span><span class="code-line line-number" line="319"><span class="token function-name function">show_container_info</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="320">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">service</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$1</span>"</span>
+</span><span class="code-line line-number" line="321">    <span class="token builtin class-name">local</span> <span class="token assign-left variable">container_info</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$2</span>"</span>
+</span><span class="code-line line-number" line="322">    <span class="token builtin class-name">local</span> name
+</span><span class="code-line line-number" line="323">    <span class="token builtin class-name">local</span> status
+</span><span class="code-line line-number" line="324">    <span class="token builtin class-name">local</span> ports
+</span><span class="code-line line-number" line="325">    <span class="token builtin class-name">local</span> cn_status
+</span><span class="code-line line-number" line="326">
+</span><span class="code-line line-number" line="327">    <span class="token keyword">while</span> <span class="token assign-left variable"><span class="token environment constant">IFS</span></span><span class="token operator">=</span><span class="token string">'|'</span> <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> name status ports<span class="token punctuation">;</span> <span class="token keyword">do</span>
+</span><span class="code-line line-number" line="328">        <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-z</span> <span class="token string">"<span class="token variable">$name</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&#x26;&#x26;</span> <span class="token builtin class-name">continue</span>
+</span><span class="code-line line-number" line="329">
+</span><span class="code-line line-number" line="330">        <span class="token assign-left variable">cn_status</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>translate_status <span class="token string">"<span class="token variable">$status</span>"</span><span class="token variable">)</span></span>
 </span><span class="code-line line-number" line="331">
-</span><span class="code-line line-number" line="332">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"项目名称：<span class="token variable">${gl_zi}</span><span class="token variable">${PROJECT_NAME}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="333">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"配置文件：<span class="token variable">${gl_lan}</span><span class="token variable">${COMPOSE_FILE}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="334">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_bufan}</span>————————————————————————————————————————————————<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="335">
-</span><span class="code-line line-number" line="336">    <span class="token keyword">for</span> <span class="token for-or-select variable">service</span> <span class="token keyword">in</span> <span class="token string">"<span class="token variable">${SERVICE_NAMES<span class="token punctuation">[</span>@<span class="token punctuation">]</span>}</span>"</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
-</span><span class="code-line line-number" line="337">        <span class="token keyword">if</span> <span class="token assign-left variable">container_info</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>
-</span></span><span class="code-line line-number" line="338"><span class="token variable">            docker_compose_run <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span> <span class="token function">ps</span> <span class="token parameter variable">-a</span> <span class="token string">"<span class="token variable">$service</span>"</span> <span class="token punctuation">\</span>
-</span></span><span class="code-line line-number" line="339"><span class="token variable">                <span class="token parameter variable">--format</span> <span class="token string">'{{.Name}}|{{.Status}}|{{.Ports}}'</span>
-</span></span><span class="code-line line-number" line="340"><span class="token variable">        <span class="token variable">)</span></span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="341">            <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-n</span> <span class="token string">"<span class="token variable">$container_info</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="342">                show_container_info <span class="token string">"<span class="token variable">$service</span>"</span> <span class="token string">"<span class="token variable">$container_info</span>"</span>
-</span><span class="code-line line-number" line="343">            <span class="token keyword">else</span>
-</span><span class="code-line line-number" line="344">                show_empty_service <span class="token string">"<span class="token variable">$service</span>"</span>
-</span><span class="code-line line-number" line="345">            <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="346">        <span class="token keyword">else</span>
-</span><span class="code-line line-number" line="347">            log_warn <span class="token string">"服务 <span class="token variable">$service</span> 状态查询失败"</span>
-</span><span class="code-line line-number" line="348">            show_empty_service <span class="token string">"<span class="token variable">$service</span>"</span>
-</span><span class="code-line line-number" line="349">        <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="350">    <span class="token keyword">done</span>
-</span><span class="code-line line-number" line="351"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="352">
-</span><span class="code-line line-number" line="353"><span class="token function-name function">confirm_stop</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="354">    <span class="token builtin class-name">local</span> answer
-</span><span class="code-line line-number" line="355">
-</span><span class="code-line line-number" line="356">    <span class="token builtin class-name">echo</span>
-</span><span class="code-line line-number" line="357">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_huang}</span>即将停止并删除当前项目的容器和网络，数据卷不会被删除<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="358">    <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> <span class="token parameter variable">-e</span> <span class="token parameter variable">-p</span> <span class="token string">"确认继续？输入 y 确认，输入 0 返回，其他输入取消："</span> answer
-</span><span class="code-line line-number" line="359">    <span class="token assign-left variable">answer</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>trim_space <span class="token string">"<span class="token variable">$answer</span>"</span><span class="token variable">)</span></span>
-</span><span class="code-line line-number" line="360">
-</span><span class="code-line line-number" line="361">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$answer</span>"</span> <span class="token operator">==</span> <span class="token string">"0"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="362">        cancel_return <span class="token operator">||</span> exit_script
-</span><span class="code-line line-number" line="363">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="364">
-</span><span class="code-line line-number" line="365">    <span class="token keyword">case</span> <span class="token string">"<span class="token variable">$answer</span>"</span> <span class="token keyword">in</span>
-</span><span class="code-line line-number" line="366">        y<span class="token operator">|</span>Y<span class="token operator">|</span><span class="token function">yes</span><span class="token operator">|</span>YES<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="367">            <span class="token builtin class-name">return</span> <span class="token number">0</span>
-</span><span class="code-line line-number" line="368">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="369">        *<span class="token punctuation">)</span>
-</span><span class="code-line line-number" line="370">            log_info <span class="token string">"已取消停止操作"</span>
-</span><span class="code-line line-number" line="371">            exit_script
-</span><span class="code-line line-number" line="372">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
-</span><span class="code-line line-number" line="373">    <span class="token keyword">esac</span>
-</span><span class="code-line line-number" line="374"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="375">
-</span><span class="code-line line-number" line="376"><span class="token function-name function">stop_compose</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="377">    <span class="token builtin class-name">local</span> <span class="token function">service</span>
-</span><span class="code-line line-number" line="378">
-</span><span class="code-line line-number" line="379">    <span class="token function">clear</span>
-</span><span class="code-line line-number" line="380">    <span class="token builtin class-name">echo</span>
-</span><span class="code-line line-number" line="381">    section <span class="token string">"停止容器"</span>
-</span><span class="code-line line-number" line="382">
-</span><span class="code-line line-number" line="383">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"项目名称：<span class="token variable">${gl_zi}</span><span class="token variable">${PROJECT_NAME}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="384">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"配置文件：<span class="token variable">${gl_lan}</span><span class="token variable">${COMPOSE_FILE}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="385">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"识别到的服务："</span>
-</span><span class="code-line line-number" line="386">
-</span><span class="code-line line-number" line="387">    <span class="token keyword">for</span> <span class="token for-or-select variable">service</span> <span class="token keyword">in</span> <span class="token string">"<span class="token variable">${SERVICE_NAMES<span class="token punctuation">[</span>@<span class="token punctuation">]</span>}</span>"</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
-</span><span class="code-line line-number" line="388">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"  - <span class="token variable">${gl_lan}</span><span class="token variable">${service}</span><span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="389">    <span class="token keyword">done</span>
-</span><span class="code-line line-number" line="390">
-</span><span class="code-line line-number" line="391">    confirm_stop <span class="token operator">||</span> <span class="token builtin class-name">return</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="392">
-</span><span class="code-line line-number" line="393">    <span class="token builtin class-name">echo</span>
-</span><span class="code-line line-number" line="394">    log_info <span class="token string">"开始停止容器 <span class="token variable">${gl_hong}</span>.<span class="token variable">${gl_huang}</span>.<span class="token variable">${gl_lv}</span>.<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="395">
-</span><span class="code-line line-number" line="396">    <span class="token keyword">if</span> <span class="token operator">!</span> docker_compose_run <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span> down<span class="token punctuation">;</span> <span class="token keyword">then</span>
-</span><span class="code-line line-number" line="397">        log_error <span class="token string">"容器停止失败，请检查日志"</span>
-</span><span class="code-line line-number" line="398">        <span class="token builtin class-name">return</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="399">    <span class="token keyword">fi</span>
-</span><span class="code-line line-number" line="400">
-</span><span class="code-line line-number" line="401">    <span class="token builtin class-name">echo</span>
-</span><span class="code-line line-number" line="402">    log_ok <span class="token string">"停止完成"</span>
-</span><span class="code-line line-number" line="403">
-</span><span class="code-line line-number" line="404">    sleep_fractional <span class="token number">2</span>
+</span><span class="code-line line-number" line="332">        <span class="token builtin class-name">printf</span> <span class="token string">'服务名称：%-20s\n'</span> <span class="token string">"<span class="token variable">$service</span>"</span>
+</span><span class="code-line line-number" line="333">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器名称：<span class="token variable">${gl_lan}</span><span class="token variable">${name}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="334">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器状态：<span class="token variable">${cn_status}</span>"</span>
+</span><span class="code-line line-number" line="335">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"容器端口：<span class="token variable">${ports<span class="token operator">:-</span>无}</span>"</span>
+</span><span class="code-line line-number" line="336">    <span class="token keyword">done</span> <span class="token operator">&#x3C;&#x3C;&#x3C;</span><span class="token string">"<span class="token variable">$container_info</span>"</span>
+</span><span class="code-line line-number" line="337"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="338">
+</span><span class="code-line line-number" line="339"><span class="token function-name function">show_compose_status</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="340">    <span class="token builtin class-name">local</span> <span class="token function">service</span>
+</span><span class="code-line line-number" line="341">    <span class="token builtin class-name">local</span> container_info
+</span><span class="code-line line-number" line="342">
+</span><span class="code-line line-number" line="343">    <span class="token builtin class-name">echo</span>
+</span><span class="code-line line-number" line="344">    section <span class="token string">"查看容器状态"</span>
+</span><span class="code-line line-number" line="345">
+</span><span class="code-line line-number" line="346">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"项目名称：<span class="token variable">${gl_zi}</span><span class="token variable">${PROJECT_NAME}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="347">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"配置文件：<span class="token variable">${gl_lan}</span><span class="token variable">${COMPOSE_FILE}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="348">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_bufan}</span>————————————————————————————————————————————————<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="349">
+</span><span class="code-line line-number" line="350">    <span class="token keyword">for</span> <span class="token for-or-select variable">service</span> <span class="token keyword">in</span> <span class="token string">"<span class="token variable">${SERVICE_NAMES<span class="token punctuation">[</span>@<span class="token punctuation">]</span>}</span>"</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
+</span><span class="code-line line-number" line="351">        <span class="token keyword">if</span> <span class="token assign-left variable">container_info</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>
+</span></span><span class="code-line line-number" line="352"><span class="token variable">            docker_compose_run <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span> <span class="token function">ps</span> <span class="token parameter variable">-a</span> <span class="token string">"<span class="token variable">$service</span>"</span> <span class="token punctuation">\</span>
+</span></span><span class="code-line line-number" line="353"><span class="token variable">                <span class="token parameter variable">--format</span> <span class="token string">'{{.Name}}|{{.Status}}|{{.Ports}}'</span>
+</span></span><span class="code-line line-number" line="354"><span class="token variable">        <span class="token variable">)</span></span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="355">            <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-n</span> <span class="token string">"<span class="token variable">$container_info</span>"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="356">                show_container_info <span class="token string">"<span class="token variable">$service</span>"</span> <span class="token string">"<span class="token variable">$container_info</span>"</span>
+</span><span class="code-line line-number" line="357">            <span class="token keyword">else</span>
+</span><span class="code-line line-number" line="358">                show_empty_service <span class="token string">"<span class="token variable">$service</span>"</span>
+</span><span class="code-line line-number" line="359">            <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="360">        <span class="token keyword">else</span>
+</span><span class="code-line line-number" line="361">            log_warn <span class="token string">"服务 <span class="token variable">$service</span> 状态查询失败"</span>
+</span><span class="code-line line-number" line="362">            show_empty_service <span class="token string">"<span class="token variable">$service</span>"</span>
+</span><span class="code-line line-number" line="363">        <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="364">    <span class="token keyword">done</span>
+</span><span class="code-line line-number" line="365"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="366">
+</span><span class="code-line line-number" line="367"><span class="token function-name function">confirm_stop</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="368">    <span class="token builtin class-name">local</span> answer
+</span><span class="code-line line-number" line="369">
+</span><span class="code-line line-number" line="370">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$AUTO_CONFIRM</span>"</span> <span class="token operator">==</span> <span class="token string">"true"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="371">        log_info <span class="token string">"已启用 -y，跳过二次确认"</span>
+</span><span class="code-line line-number" line="372">        <span class="token builtin class-name">return</span> <span class="token number">0</span>
+</span><span class="code-line line-number" line="373">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="374">
+</span><span class="code-line line-number" line="375">    <span class="token builtin class-name">echo</span>
+</span><span class="code-line line-number" line="376">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_huang}</span>即将停止并删除当前项目的容器和网络，数据卷不会被删除<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="377">    <span class="token builtin class-name">read</span> <span class="token parameter variable">-r</span> <span class="token parameter variable">-e</span> <span class="token parameter variable">-p</span> <span class="token string">"确认继续？输入 y 确认，输入 0 返回，其他输入取消："</span> answer
+</span><span class="code-line line-number" line="378">    <span class="token assign-left variable">answer</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span>trim_space <span class="token string">"<span class="token variable">$answer</span>"</span><span class="token variable">)</span></span>
+</span><span class="code-line line-number" line="379">
+</span><span class="code-line line-number" line="380">    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$answer</span>"</span> <span class="token operator">==</span> <span class="token string">"0"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="381">        cancel_return <span class="token operator">||</span> exit_script
+</span><span class="code-line line-number" line="382">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="383">
+</span><span class="code-line line-number" line="384">    <span class="token keyword">case</span> <span class="token string">"<span class="token variable">$answer</span>"</span> <span class="token keyword">in</span>
+</span><span class="code-line line-number" line="385">        y<span class="token operator">|</span>Y<span class="token operator">|</span><span class="token function">yes</span><span class="token operator">|</span>YES<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="386">            <span class="token builtin class-name">return</span> <span class="token number">0</span>
+</span><span class="code-line line-number" line="387">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="388">        *<span class="token punctuation">)</span>
+</span><span class="code-line line-number" line="389">            log_info <span class="token string">"已取消停止操作"</span>
+</span><span class="code-line line-number" line="390">            exit_script
+</span><span class="code-line line-number" line="391">            <span class="token punctuation">;</span><span class="token punctuation">;</span>
+</span><span class="code-line line-number" line="392">    <span class="token keyword">esac</span>
+</span><span class="code-line line-number" line="393"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="394">
+</span><span class="code-line line-number" line="395"><span class="token function-name function">stop_compose</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="396">    <span class="token builtin class-name">local</span> <span class="token function">service</span>
+</span><span class="code-line line-number" line="397">
+</span><span class="code-line line-number" line="398">    <span class="token function">clear</span>
+</span><span class="code-line line-number" line="399">    <span class="token builtin class-name">echo</span>
+</span><span class="code-line line-number" line="400">    section <span class="token string">"停止容器"</span>
+</span><span class="code-line line-number" line="401">
+</span><span class="code-line line-number" line="402">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"项目名称：<span class="token variable">${gl_zi}</span><span class="token variable">${PROJECT_NAME}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="403">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"配置文件：<span class="token variable">${gl_lan}</span><span class="token variable">${COMPOSE_FILE}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="404">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"识别到的服务："</span>
 </span><span class="code-line line-number" line="405">
-</span><span class="code-line line-number" line="406">    show_compose_status
-</span><span class="code-line line-number" line="407"><span class="token punctuation">}</span>
-</span><span class="code-line line-number" line="408">
-</span><span class="code-line line-number" line="409"><span class="token function-name function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-</span><span class="code-line line-number" line="410">    parse_args <span class="token string">"<span class="token variable">$@</span>"</span> <span class="token operator">||</span> exit_script
-</span><span class="code-line line-number" line="411">    check_compose_command
-</span><span class="code-line line-number" line="412">    resolve_compose_file <span class="token string">"<span class="token variable">$INPUT_PATH</span>"</span> <span class="token operator">||</span> <span class="token builtin class-name">exit</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="413">    normalize_compose_path
-</span><span class="code-line line-number" line="414">    load_services <span class="token operator">||</span> <span class="token builtin class-name">exit</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="415">
-</span><span class="code-line line-number" line="416">    stop_compose <span class="token operator">||</span> <span class="token builtin class-name">exit</span> <span class="token number">1</span>
-</span><span class="code-line line-number" line="417">
-</span><span class="code-line line-number" line="418">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_bufan}</span>————————————————————————————————————————————————<span class="token variable">${gl_bai}</span>"</span>
-</span><span class="code-line line-number" line="419">    break_end
-</span><span class="code-line line-number" line="420">    exit_script
-</span><span class="code-line line-number" line="421"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="406">    <span class="token keyword">for</span> <span class="token for-or-select variable">service</span> <span class="token keyword">in</span> <span class="token string">"<span class="token variable">${SERVICE_NAMES<span class="token punctuation">[</span>@<span class="token punctuation">]</span>}</span>"</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
+</span><span class="code-line line-number" line="407">        <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"  - <span class="token variable">${gl_lan}</span><span class="token variable">${service}</span><span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="408">    <span class="token keyword">done</span>
+</span><span class="code-line line-number" line="409">
+</span><span class="code-line line-number" line="410">    confirm_stop <span class="token operator">||</span> <span class="token builtin class-name">return</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="411">
+</span><span class="code-line line-number" line="412">    <span class="token builtin class-name">echo</span>
+</span><span class="code-line line-number" line="413">    log_info <span class="token string">"开始停止容器 <span class="token variable">${gl_hong}</span>.<span class="token variable">${gl_huang}</span>.<span class="token variable">${gl_lv}</span>.<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="414">
+</span><span class="code-line line-number" line="415">    <span class="token keyword">if</span> <span class="token operator">!</span> docker_compose_run <span class="token string">"<span class="token variable">$COMPOSE_FILE</span>"</span> down<span class="token punctuation">;</span> <span class="token keyword">then</span>
+</span><span class="code-line line-number" line="416">        log_error <span class="token string">"容器停止失败，请检查日志"</span>
+</span><span class="code-line line-number" line="417">        <span class="token builtin class-name">return</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="418">    <span class="token keyword">fi</span>
+</span><span class="code-line line-number" line="419">
+</span><span class="code-line line-number" line="420">    <span class="token builtin class-name">echo</span>
+</span><span class="code-line line-number" line="421">    log_ok <span class="token string">"停止完成"</span>
 </span><span class="code-line line-number" line="422">
-</span><span class="code-line line-number" line="423">main <span class="token string">"<span class="token variable">$@</span>"</span>
+</span><span class="code-line line-number" line="423">    sleep_fractional <span class="token number">2</span>
+</span><span class="code-line line-number" line="424">
+</span><span class="code-line line-number" line="425">    show_compose_status
+</span><span class="code-line line-number" line="426"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="427">
+</span><span class="code-line line-number" line="428"><span class="token function-name function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="code-line line-number" line="429">    parse_args <span class="token string">"<span class="token variable">$@</span>"</span> <span class="token operator">||</span> exit_script
+</span><span class="code-line line-number" line="430">    check_compose_command
+</span><span class="code-line line-number" line="431">    resolve_compose_file <span class="token string">"<span class="token variable">$INPUT_PATH</span>"</span> <span class="token operator">||</span> <span class="token builtin class-name">exit</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="432">    normalize_compose_path
+</span><span class="code-line line-number" line="433">    load_services <span class="token operator">||</span> <span class="token builtin class-name">exit</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="434">
+</span><span class="code-line line-number" line="435">    stop_compose <span class="token operator">||</span> <span class="token builtin class-name">exit</span> <span class="token number">1</span>
+</span><span class="code-line line-number" line="436">
+</span><span class="code-line line-number" line="437">    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${gl_bufan}</span>————————————————————————————————————————————————<span class="token variable">${gl_bai}</span>"</span>
+</span><span class="code-line line-number" line="438">    break_end
+</span><span class="code-line line-number" line="439">    exit_script
+</span><span class="code-line line-number" line="440"><span class="token punctuation">}</span>
+</span><span class="code-line line-number" line="441">
+</span><span class="code-line line-number" line="442">main <span class="token string">"<span class="token variable">$@</span>"</span>
 </span></code><div onclick="copied(this)" data-code="#!/bin/bash
 
 set -uo pipefail
@@ -1865,36 +1891,50 @@ check_compose_command() {
 usage() {
     cat <<EOF
 用法：
-  $0 [项目目录或 Compose 文件]
-  $0
+  $0 [-y] [项目目录或 Compose 文件]
+  $0 -y
 
 说明：
   不传参数时进入交互模式；直接回车使用当前目录。
   脚本将停止并删除当前 Compose 项目的容器和网络，然后查看状态。
+  -y、--yes 可放在任意位置，跳过二次确认直接执行删除操作。
   交互输入中输入 0 可取消。
 EOF
 }
 
+AUTO_CONFIRM=false
 INPUT_PATH=&#x22;&#x22;
 COMPOSE_FILE=&#x22;&#x22;
 PROJECT_NAME=&#x22;&#x22;
 SERVICE_NAMES=()
 
 parse_args() {
-    local input_path
+    local arg
+    local input_path=&#x22;&#x22;
+    local path_count=0
 
-    case &#x22;${1:-}&#x22; in
-        -h|--help)
-            usage
-            exit_script
-            ;;
-    esac
+    for arg in &#x22;$@&#x22;; do
+        case &#x22;$arg&#x22; in
+            -h|--help)
+                usage
+                exit_script
+                ;;
+            -y|--yes)
+                AUTO_CONFIRM=true
+                ;;
+            -*)
+                die &#x22;未知参数：$arg&#x22;
+                ;;
+            *)
+                if [[ &#x22;$path_count&#x22; -ge 1 ]]; then
+                    die &#x22;参数过多，最多只接受一个路径参数&#x22;
+                fi
 
-    if [[ $# -gt 1 ]]; then
-        die &#x22;参数过多，最多只接受一个路径参数&#x22;
-    fi
-
-    INPUT_PATH=&#x22;${1:-}&#x22;
+                INPUT_PATH=&#x22;$arg&#x22;
+                path_count=$((path_count + 1))
+                ;;
+        esac
+    done
 
     if [[ -z &#x22;$INPUT_PATH&#x22; ]]; then
         clear
@@ -2064,6 +2104,11 @@ show_compose_status() {
 confirm_stop() {
     local answer
 
+    if [[ &#x22;$AUTO_CONFIRM&#x22; == &#x22;true&#x22; ]]; then
+        log_info &#x22;已启用 -y，跳过二次确认&#x22;
+        return 0
+    fi
+
     echo
     echo -e &#x22;${gl_huang}即将停止并删除当前项目的容器和网络，数据卷不会被删除${gl_bai}&#x22;
     read -r -e -p &#x22;确认继续？输入 y 确认，输入 0 返回，其他输入取消：&#x22; answer
@@ -2162,7 +2207,7 @@ chmod +x &#x22;$new_script&#x22; &#x26;&#x26; ./&#x22;$new_script&#x22; /vol1/10
   <li><a href="../c/compose_app_down.html" title="Docker Compose 应用一键停止脚本">compose_app_down</a>（当前所在位置）</li>
   <li><a href="../c/compose_app_up.html" title="Docker Compose 应用一键启动脚本">compose_app_up</a></li>
   <li><a href="../c/compose_app_update.html" title="Docker Compose 应用一键升级脚本">compose_app_update</a></li>
-  <li><a href="../c/compose_status.html" title="Docker Compose 项目服务状态查询脚本">compose_status</a></li>
+  <li><a href="../c/compose_app_status.html" title="Docker Compose 应用服务状态查询脚本">compose_app_status</a></li>
 </ul>
 <style>markdown-style pre .copied {
   display: flex;
@@ -2345,7 +2390,7 @@ function copied(target, str) {
 </div>
 
 
-<script src="../js/post-toc.js?v=3644f185725f6709"></script>
+<script src="../js/post-toc.js?v=3644f185805e8629"></script>
 
 <!-- Cmdbox 命令搜索引擎：https://github.com/meimolihan/cmdbox -->
 <div class="footer ">
@@ -2528,8 +2573,8 @@ function copied(target, str) {
   </div>
 </div>
 
-<script type="text/javascript" src="../js/index.js?v=3644f185725f6709"></script>
-<script type="text/javascript" src="../js/enhance.js?v=3644f185725f6709"></script>
+<script type="text/javascript" src="../js/index.js?v=3644f185805e8629"></script>
+<script type="text/javascript" src="../js/enhance.js?v=3644f185805e8629"></script>
 <!-- WOW.js 滚动动画 -->
 <script type="text/javascript" src="../assets/wow.min.js"></script>
 <script>
@@ -2546,7 +2591,7 @@ function copied(target, str) {
 </script>
 <!-- 页脚版本号 -->
 <div class="footer-version">
-  <span>CmdBox v2.3.0</span>
+  <span>CmdBox v2.3.1</span>
 </div>
 </body>
 </html>

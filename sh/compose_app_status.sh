@@ -51,7 +51,6 @@ exit_script() {
     local dot_idx=0
     local total_dots=${#dots[@]}
 
-
     for ((i=0; i<20; i++)); do
         if (( i > 0 && i % 3 == 0 && dot_idx < total_dots )); then
             dot_buffer+=${dots[$dot_idx]}
@@ -124,7 +123,6 @@ INPUT_PATH=""
 
 parse_args() {
     local input_path
-
 
     case "${1:-}" in
         -h|--help)
@@ -220,6 +218,72 @@ translate_status() {
     esac
 }
 
+get_host_ip() {
+    local ip
+
+    ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+
+    if [[ -z "$ip" ]]; then
+        ip=$(ip route get 1.1.1.1 2>/dev/null | awk '{for (i=1; i<=NF; i++) if ($i == "src") {print $(i+1); exit}}')
+    fi
+
+    printf '%s' "$ip"
+}
+
+extract_host_ports() {
+    local ports="$1"
+    local item host_port
+    local -a result=()
+    local -a port_items=()
+
+    IFS=',' read -ra port_items <<< "$ports"
+
+    for item in "${port_items[@]}"; do
+        item=$(trim_space "$item")
+        [[ -z "$item" ]] && continue
+
+        host_port="${item%%->*}"
+        host_port="${host_port##*:}"
+        host_port="${host_port#\[}"
+        host_port="${host_port%\]}"
+        host_port="${host_port%%/*}"
+
+        [[ -n "$host_port" ]] && result+=("$host_port")
+    done
+
+    printf '%s\n' "${result[@]}"
+}
+
+show_access_links() {
+    local ports="$1"
+    local ip
+    local port
+    local seen=""
+
+    ip=$(get_host_ip)
+
+    if [[ -z "$ip" ]]; then
+        echo -e "访问链接：${gl_hui}无法自动获取主机 IP${gl_bai}"
+        return 0
+    fi
+
+    while IFS= read -r port; do
+        [[ -z "$port" ]] && continue
+
+        case " $seen " in
+            *" $port "*) continue ;;
+        esac
+        seen="$seen $port"
+
+        if [[ "$port" != *-* ]]; then
+            echo -e "访问链接：${gl_lv}http://${ip}:${port}${gl_bai}"
+        else
+            local start_port="${port%%-*}"
+            echo -e "访问链接：${gl_lv}http://${ip}:${start_port}${gl_bai}（端口范围：${port}）"
+        fi
+    done < <(extract_host_ports "$ports")
+}
+
 show_empty_service() {
     local service="$1"
 
@@ -246,6 +310,11 @@ show_container_info() {
         echo -e "容器名称：${gl_lan}${name}${gl_bai}"
         echo -e "容器状态：${cn_status}"
         echo -e "容器端口：${ports:-无}"
+
+        if [[ -n "$ports" ]]; then
+            show_access_links "$ports"
+        fi
+
         echo -e "${gl_bufan}----------------------------------------${gl_bai}"
     done <<<"$container_info"
 }
@@ -275,7 +344,6 @@ show_compose_status() {
         [[ -z "$service" ]] && continue
         services+=("$service")
     done <<<"$services_output"
-
 
     if [[ "${#services[@]}" -eq 0 ]]; then
         log_error "无法读取 Compose 服务，请检查配置文件"

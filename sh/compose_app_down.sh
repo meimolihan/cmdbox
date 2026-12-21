@@ -154,36 +154,50 @@ check_compose_command() {
 usage() {
     cat <<EOF
 用法：
-  $0 [项目目录或 Compose 文件]
-  $0
+  $0 [-y] [项目目录或 Compose 文件]
+  $0 -y
 
 说明：
   不传参数时进入交互模式；直接回车使用当前目录。
   脚本将停止并删除当前 Compose 项目的容器和网络，然后查看状态。
+  -y、--yes 可放在任意位置，跳过二次确认直接执行删除操作。
   交互输入中输入 0 可取消。
 EOF
 }
 
+AUTO_CONFIRM=false
 INPUT_PATH=""
 COMPOSE_FILE=""
 PROJECT_NAME=""
 SERVICE_NAMES=()
 
 parse_args() {
-    local input_path
+    local arg
+    local input_path=""
+    local path_count=0
 
-    case "${1:-}" in
-        -h|--help)
-            usage
-            exit_script
-            ;;
-    esac
+    for arg in "$@"; do
+        case "$arg" in
+            -h|--help)
+                usage
+                exit_script
+                ;;
+            -y|--yes)
+                AUTO_CONFIRM=true
+                ;;
+            -*)
+                die "未知参数：$arg"
+                ;;
+            *)
+                if [[ "$path_count" -ge 1 ]]; then
+                    die "参数过多，最多只接受一个路径参数"
+                fi
 
-    if [[ $# -gt 1 ]]; then
-        die "参数过多，最多只接受一个路径参数"
-    fi
-
-    INPUT_PATH="${1:-}"
+                INPUT_PATH="$arg"
+                path_count=$((path_count + 1))
+                ;;
+        esac
+    done
 
     if [[ -z "$INPUT_PATH" ]]; then
         clear
@@ -352,6 +366,11 @@ show_compose_status() {
 
 confirm_stop() {
     local answer
+
+    if [[ "$AUTO_CONFIRM" == "true" ]]; then
+        log_info "已启用 -y，跳过二次确认"
+        return 0
+    fi
 
     echo
     echo -e "${gl_huang}即将停止并删除当前项目的容器和网络，数据卷不会被删除${gl_bai}"
