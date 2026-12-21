@@ -305,20 +305,28 @@ get_host_ip() {
     printf '%s' "$ip"
 }
 
+# 从端口字符串中提取宿主端口
+# 支持：
+# 0.0.0.0:8060->8080/tcp
+# [::]:8060->8080/tcp
+# 0.0.0.0:8060-8061->8080-8081/tcp
 extract_host_ports() {
     local ports="$1"
     local item host_port
     local -a result=()
-    local -a port_items=()
 
+    # 逗号分隔多个端口映射
     IFS=',' read -ra port_items <<< "$ports"
 
     for item in "${port_items[@]}"; do
         item=$(trim_space "$item")
         [[ -z "$item" ]] && continue
 
+        # 取箭头左侧的宿主地址和端口
         host_port="${item%%->*}"
         host_port="${host_port##*:}"
+
+        # 去除协议后缀及 IPv6 括号
         host_port="${host_port#\[}"
         host_port="${host_port%\]}"
         host_port="${host_port%%/*}"
@@ -345,14 +353,17 @@ show_access_links() {
     while IFS= read -r port; do
         [[ -z "$port" ]] && continue
 
+        # 避免同一端口重复显示
         case " $seen " in
             *" $port "*) continue ;;
         esac
         seen="$seen $port"
 
+        # 单端口直接显示
         if [[ "$port" != *-* ]]; then
             echo -e "访问链接：${gl_lv}http://${ip}:${port}${gl_bai}"
         else
+            # 端口范围只显示起始端口，避免一次输出大量地址
             local start_port="${port%%-*}"
             echo -e "访问链接：${gl_lv}http://${ip}:${start_port}${gl_bai}（端口范围：${port}）"
         fi
