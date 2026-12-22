@@ -307,12 +307,83 @@ translate_status() {
     esac
 }
 
+translate_restart_policy() {
+    local policy="$1"
+
+    case "$policy" in
+        no|"")
+            echo "不重启"
+            ;;
+        always)
+            echo "总是重启"
+            ;;
+        unless-stopped)
+            echo "除非手动停止"
+            ;;
+        on-failure)
+            echo "失败后重启"
+            ;;
+        *)
+            echo "$policy"
+            ;;
+    esac
+}
+
+get_restart_policy() {
+    local container_name="$1"
+    local policy
+
+    policy=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$container_name" 2>/dev/null || true)
+    translate_restart_policy "$policy"
+}
+
+get_running_time() {
+    local container_name="$1"
+    local started_at started_ts now_ts seconds
+
+    started_at=$(docker inspect --format '{{.State.StartedAt}}' "$container_name" 2>/dev/null || true)
+    if [[ -z "$started_at" || "$started_at" == "0001-01-01T00:00:00Z" ]]; then
+        echo "无"
+        return 0
+    fi
+
+    started_ts=$(date -d "$started_at" +%s 2>/dev/null || true)
+    now_ts=$(date +%s)
+    if [[ -z "$started_ts" || ! "$started_ts" =~ ^[0-9]+$ ]]; then
+        echo "未知"
+        return 0
+    fi
+
+    seconds=$((now_ts - started_ts))
+    if (( seconds < 0 )); then
+        seconds=0
+    fi
+
+    printf '%d天 %d小时 %d分钟\n' "$((seconds / 86400))" "$((seconds % 86400 / 3600))" "$((seconds % 3600 / 60))"
+}
+
+get_container_id() {
+    local container_name="$1"
+    local container_id
+
+    container_id=$(docker inspect --format '{{.Id}}' "$container_name" 2>/dev/null || true)
+    if [[ -z "$container_id" ]]; then
+        echo "无"
+        return 0
+    fi
+
+    printf '%.12s\n' "$container_id"
+}
+
 show_empty_service() {
     local service="$1"
 
     printf '服务名称：%-20s\n' "$service"
     echo -e "容器名称：${gl_hui}无${gl_bai}"
+    echo -e "容器 ID：${gl_hui}无${gl_bai}"
     echo -e "容器状态：${gl_huang}未创建/已删除${gl_bai}"
+    echo -e "运行时长：${gl_hui}无${gl_bai}"
+    echo -e "重启策略：${gl_hui}无${gl_bai}"
     echo -e "容器端口：${gl_hui}无${gl_bai}"
 }
 
@@ -328,10 +399,16 @@ show_container_info() {
         [[ -z "$name" ]] && continue
 
         cn_status=$(translate_status "$status")
+        restart_policy="$(get_restart_policy "$name")"
+        running_time="$(get_running_time "$name")"
+        container_id="$(get_container_id "$name")"
 
         printf '服务名称：%-20s\n' "$service"
         echo -e "容器名称：${gl_lan}${name}${gl_bai}"
+        echo -e "容器 ID：${gl_lan}${container_id}${gl_bai}"
         echo -e "容器状态：${cn_status}"
+        echo -e "运行时长：${gl_lan}${running_time}${gl_bai}"
+        echo -e "重启策略：${gl_huang}${restart_policy}${gl_bai}"
         echo -e "容器端口：${ports:-无}"
     done <<<"$container_info"
 }
