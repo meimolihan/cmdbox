@@ -129,7 +129,7 @@ docker_compose_run() {
 # ==== BOILERPLATE:END ====
 
 # ====================== 配置 ======================
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/docker_bark.env}"
 BARK_SCRIPT_LOCAL="${BARK_SCRIPT_LOCAL:-/usr/local/bin/docker_bark_inst.sh}"
 
 BARK_CRON_MARK="# cmdbox-docker-bark-status"
@@ -235,13 +235,13 @@ install_bark_notify() {
 # 用法: ./docker_bark_inst.sh [容器名或ID ...]
 #       无传参：检查当前所有运行中的容器（状态 + 资源占用）
 #       传  参：仅检查指定的一个或多个容器
-# 优先级: 位置参数(容器) > 环境变量 > bark.env > 交互输入
+# 优先级: 位置参数(容器) > 环境变量 > docker_bark.env > 交互输入
 # 环境变量:
 #   BARK_SERVER           Bark 服务器地址
 #   BARK_KEY              Bark 设备 Key
 #   BARK_ICON             通知图标 URL
-#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark.env)
-# 配置文件: /root/.mobufan/bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON)
+#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark/docker_bark.env)
+# 配置文件: /root/.mobufan/bark/docker_bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON)
 #           只有交互输入的值才会写入文件；环境变量为临时覆盖
 # 可 source 后调用: check_docker_container_status [容器名或ID ...]
 # =============================================================================
@@ -250,23 +250,13 @@ set -uo pipefail
 
 # ---------- 全局默认值（幂等赋值） ----------
 BARK_SERVER_DEFAULT="${BARK_SERVER_DEFAULT:-https://api.day.app}"
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/docker_bark.env}"
 GROUP_NAME_DEFAULT="${GROUP_NAME_DEFAULT:-docker-status}"
 
 # ---------- 配置文件保存 ----------
 
 save_bark_env() {
-    local dir old_umask existing_compose_dir=""
-
-    if [[ -f "$BARK_ENV_FILE" ]]; then
-        existing_compose_dir=$(
-            set +u
-            # shellcheck disable=SC1090
-            source "$BARK_ENV_FILE" 2>/dev/null
-            printf '%s' "${COMPOSE_DIR:-}"
-        )
-    fi
-
+    local dir old_umask
     dir="$(dirname "$BARK_ENV_FILE")"
     mkdir -p "$dir"
     chmod 700 "$dir"
@@ -276,7 +266,6 @@ save_bark_env() {
         [[ -n "${BARK_SERVER:-}" ]] && printf 'BARK_SERVER=%q\n' "$BARK_SERVER"
         [[ -n "${BARK_KEY:-}" ]]    && printf 'BARK_KEY=%q\n'    "$BARK_KEY"
         printf 'BARK_ICON=%q\n' "${BARK_ICON:-}"
-        [[ -n "$existing_compose_dir" ]] && printf 'COMPOSE_DIR=%q\n' "$existing_compose_dir"
     } > "$BARK_ENV_FILE"
     umask "$old_umask"
     chmod 600 "$BARK_ENV_FILE"
@@ -693,14 +682,14 @@ edit_bark_config() {
     sep_line
 
     mkdir -p "$(dirname "$env_file")"
+    chmod 700 "$(dirname "$env_file")" 2>/dev/null || true
     if [[ ! -f "$env_file" ]]; then
         log_warn "配置文件不存在，将创建新文件: ${env_file}"
         cat > "$env_file" <<'EOF'
-# Bark 通知配置（由 docker_bark_menu.sh / compose_bark_menu.sh 共用）
+# Bark 通知配置（docker_bark 专用）
 # BARK_SERVER=https://api.day.app
 # BARK_KEY=
 # BARK_ICON=
-# COMPOSE_DIR=/vol1/1000/compose
 EOF
         chmod 600 "$env_file"
         log_ok "已创建配置模板: ${env_file}"
@@ -747,7 +736,7 @@ delete_bark_config() {
     fi
 
     log_warn "将删除配置文件: ${env_file}"
-    log_info "该配置由 compose_bark 与 docker_bark 共用，删除后两者均受影响"
+    log_info "该配置仅由 docker_bark 使用，删除不影响其他 Bark 通知"
     read -r -e -p "$(echo -e "${gl_hong}确认删除？(${gl_lv}y${gl_bai}/${gl_hong}N${gl_bai}): ")" confirm
     if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
         log_info "已取消删除"

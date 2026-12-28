@@ -3,14 +3,14 @@
 # check-docker-status.sh
 # 递归检查 Compose 目录下所有服务的容器状态，生成报告并通过 Bark 推送
 # 用法: ./check-docker-status.sh [目录]
-# 优先级: 位置参数 > 环境变量 > bark.env > 交互输入
+# 优先级: 位置参数 > 环境变量 > compose_bark.env > 交互输入
 # 环境变量:
 #   COMPOSE_DIR           扫描目录 (位置参数优先)
 #   BARK_SERVER           Bark 服务器地址
 #   BARK_KEY              Bark 设备 Key
 #   BARK_ICON             通知图标 URL
-#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark.env)
-# 配置文件: /root/.mobufan/bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON / COMPOSE_DIR)
+#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark/compose_bark.env)
+# 配置文件: /root/.mobufan/bark/compose_bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON / COMPOSE_DIR)
 #           只有交互输入的值才会写入文件；环境变量/传参为临时覆盖
 # 扫描范围: 指定目录的深度 1 和 2 (根目录直接文件 + 一级子目录)
 # =============================================================================
@@ -19,7 +19,7 @@ set -uo pipefail
 
 # ---------- 全局默认值（幂等赋值） ----------
 BARK_SERVER_DEFAULT="${BARK_SERVER_DEFAULT:-https://api.day.app}"
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/compose_bark.env}"
 GROUP_NAME_DEFAULT="${GROUP_NAME_DEFAULT:-docker-status}"
 
 # 结果回传变量（避免子 shell 丢失 local）

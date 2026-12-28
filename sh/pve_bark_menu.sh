@@ -129,7 +129,7 @@ docker_compose_run() {
 # ==== BOILERPLATE:END ====
 
 # ====================== 配置 ======================
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/pve_bark.env}"
 BARK_SCRIPT_LOCAL="${BARK_SCRIPT_LOCAL:-/usr/local/bin/pve_bark_inst.sh}"
 
 BARK_CRON_MARK="# cmdbox-pve-bark-status"
@@ -238,21 +238,12 @@ install_bark_notify() {
 set -uo pipefail
 
 BARK_SERVER_DEFAULT="${BARK_SERVER_DEFAULT:-https://api.day.app}"
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/pve_bark.env}"
 GROUP_NAME_DEFAULT="${GROUP_NAME_DEFAULT:-pve-status}"
 PVE_NODE="${PVE_NODE:-$(hostname -s 2>/dev/null || hostname)}"
 
 save_bark_env() {
-    local dir old_umask existing_compose_dir=""
-
-    if [[ -f "$BARK_ENV_FILE" ]]; then
-        existing_compose_dir=$(
-            set +u
-            source "$BARK_ENV_FILE" 2>/dev/null
-            printf '%s' "${COMPOSE_DIR:-}"
-        )
-    fi
-
+    local dir old_umask
     dir="$(dirname "$BARK_ENV_FILE")"
     mkdir -p "$dir"
     chmod 700 "$dir"
@@ -262,7 +253,6 @@ save_bark_env() {
         [[ -n "${BARK_SERVER:-}" ]] && printf 'BARK_SERVER=%q\n' "$BARK_SERVER"
         [[ -n "${BARK_KEY:-}" ]]    && printf 'BARK_KEY=%q\n'    "$BARK_KEY"
         printf 'BARK_ICON=%q\n' "${BARK_ICON:-}"
-        [[ -n "$existing_compose_dir" ]] && printf 'COMPOSE_DIR=%q\n' "$existing_compose_dir"
     } > "$BARK_ENV_FILE"
     umask "$old_umask"
     chmod 600 "$BARK_ENV_FILE"
@@ -735,14 +725,14 @@ edit_bark_config() {
     sep_line
 
     mkdir -p "$(dirname "$env_file")"
+    chmod 700 "$(dirname "$env_file")" 2>/dev/null || true
     if [[ ! -f "$env_file" ]]; then
         log_warn "配置文件不存在，将创建新文件: ${env_file}"
         cat > "$env_file" <<'EOF'
-# Bark 通知配置（由 compose_bark / docker_bark / pve_bark 共用）
+# Bark 通知配置（pve_bark 专用）
 # BARK_SERVER=https://api.day.app
 # BARK_KEY=
 # BARK_ICON=
-# COMPOSE_DIR=/vol1/1000/compose
 EOF
         chmod 600 "$env_file"
         log_ok "已创建配置模板: ${env_file}"
@@ -789,7 +779,7 @@ delete_bark_config() {
     fi
 
     log_warn "将删除配置文件: ${env_file}"
-    log_info "该配置由 compose_bark / docker_bark / pve_bark 共用，删除后三者均受影响"
+    log_info "该配置仅由 pve_bark 使用，删除不影响其他 Bark 通知"
     read -r -e -p "$(echo -e "${gl_hong}确认删除？(${gl_lv}y${gl_bai}/${gl_hong}N${gl_bai}): ")" confirm
     if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
         log_info "已取消删除"

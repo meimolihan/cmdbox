@@ -2,21 +2,12 @@
 set -uo pipefail
 
 BARK_SERVER_DEFAULT="${BARK_SERVER_DEFAULT:-https://api.day.app}"
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/pve_bark.env}"
 GROUP_NAME_DEFAULT="${GROUP_NAME_DEFAULT:-pve-status}"
 PVE_NODE="${PVE_NODE:-$(hostname -s 2>/dev/null || hostname)}"
 
 save_bark_env() {
-    local dir old_umask existing_compose_dir=""
-
-    if [[ -f "$BARK_ENV_FILE" ]]; then
-        existing_compose_dir=$(
-            set +u
-            source "$BARK_ENV_FILE" 2>/dev/null
-            printf '%s' "${COMPOSE_DIR:-}"
-        )
-    fi
-
+    local dir old_umask
     dir="$(dirname "$BARK_ENV_FILE")"
     mkdir -p "$dir"
     chmod 700 "$dir"
@@ -26,7 +17,6 @@ save_bark_env() {
         [[ -n "${BARK_SERVER:-}" ]] && printf 'BARK_SERVER=%q\n' "$BARK_SERVER"
         [[ -n "${BARK_KEY:-}" ]]    && printf 'BARK_KEY=%q\n'    "$BARK_KEY"
         printf 'BARK_ICON=%q\n' "${BARK_ICON:-}"
-        [[ -n "$existing_compose_dir" ]] && printf 'COMPOSE_DIR=%q\n' "$existing_compose_dir"
     } > "$BARK_ENV_FILE"
     umask "$old_umask"
     chmod 600 "$BARK_ENV_FILE"

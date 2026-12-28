@@ -5,13 +5,13 @@
 # 用法: ./docker_bark_inst.sh [容器名或ID ...]
 #       无传参：检查当前所有运行中的容器（状态 + 资源占用）
 #       传  参：仅检查指定的一个或多个容器
-# 优先级: 位置参数(容器) > 环境变量 > bark.env > 交互输入
+# 优先级: 位置参数(容器) > 环境变量 > docker_bark.env > 交互输入
 # 环境变量:
 #   BARK_SERVER           Bark 服务器地址
 #   BARK_KEY              Bark 设备 Key
 #   BARK_ICON             通知图标 URL
-#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark.env)
-# 配置文件: /root/.mobufan/bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON)
+#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark/docker_bark.env)
+# 配置文件: /root/.mobufan/bark/docker_bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON)
 #           只有交互输入的值才会写入文件；环境变量为临时覆盖
 # 可 source 后调用: check_docker_container_status [容器名或ID ...]
 # =============================================================================
@@ -20,23 +20,13 @@ set -uo pipefail
 
 # ---------- 全局默认值（幂等赋值） ----------
 BARK_SERVER_DEFAULT="${BARK_SERVER_DEFAULT:-https://api.day.app}"
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/docker_bark.env}"
 GROUP_NAME_DEFAULT="${GROUP_NAME_DEFAULT:-docker-status}"
 
 # ---------- 配置文件保存 ----------
 
 save_bark_env() {
-    local dir old_umask existing_compose_dir=""
-
-    if [[ -f "$BARK_ENV_FILE" ]]; then
-        existing_compose_dir=$(
-            set +u
-            # shellcheck disable=SC1090
-            source "$BARK_ENV_FILE" 2>/dev/null
-            printf '%s' "${COMPOSE_DIR:-}"
-        )
-    fi
-
+    local dir old_umask
     dir="$(dirname "$BARK_ENV_FILE")"
     mkdir -p "$dir"
     chmod 700 "$dir"
@@ -46,7 +36,6 @@ save_bark_env() {
         [[ -n "${BARK_SERVER:-}" ]] && printf 'BARK_SERVER=%q\n' "$BARK_SERVER"
         [[ -n "${BARK_KEY:-}" ]]    && printf 'BARK_KEY=%q\n'    "$BARK_KEY"
         printf 'BARK_ICON=%q\n' "${BARK_ICON:-}"
-        [[ -n "$existing_compose_dir" ]] && printf 'COMPOSE_DIR=%q\n' "$existing_compose_dir"
     } > "$BARK_ENV_FILE"
     umask "$old_umask"
     chmod 600 "$BARK_ENV_FILE"

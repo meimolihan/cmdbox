@@ -139,7 +139,7 @@ docker_compose_run() {
 # ==== BOILERPLATE:END ====
 
 # ====================== 配置 ======================
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/compose_bark.env}"
 BARK_SCRIPT_LOCAL="${BARK_SCRIPT_LOCAL:-/usr/local/bin/compose_bark_inst.sh}"
 
 BARK_CRON_MARK="# cmdbox-compose-bark-status"
@@ -237,14 +237,14 @@ install_bark_notify() {
 # check-docker-status.sh
 # 递归检查 Compose 目录下所有服务的容器状态，生成报告并通过 Bark 推送
 # 用法: ./check-docker-status.sh [目录]
-# 优先级: 位置参数 > 环境变量 > bark.env > 交互输入
+# 优先级: 位置参数 > 环境变量 > compose_bark.env > 交互输入
 # 环境变量:
 #   COMPOSE_DIR           扫描目录 (位置参数优先)
 #   BARK_SERVER           Bark 服务器地址
 #   BARK_KEY              Bark 设备 Key
 #   BARK_ICON             通知图标 URL
-#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark.env)
-# 配置文件: /root/.mobufan/bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON / COMPOSE_DIR)
+#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark/compose_bark.env)
+# 配置文件: /root/.mobufan/bark/compose_bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON / COMPOSE_DIR)
 #           只有交互输入的值才会写入文件；环境变量/传参为临时覆盖
 # 扫描范围: 指定目录的深度 1 和 2 (根目录直接文件 + 一级子目录)
 # =============================================================================
@@ -253,7 +253,7 @@ set -uo pipefail
 
 # ---------- 全局默认值（幂等赋值） ----------
 BARK_SERVER_DEFAULT="${BARK_SERVER_DEFAULT:-https://api.day.app}"
-BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/compose_bark.env}"
 GROUP_NAME_DEFAULT="${GROUP_NAME_DEFAULT:-docker-status}"
 
 # 结果回传变量（避免子 shell 丢失 local）
@@ -784,10 +784,11 @@ edit_bark_config() {
     echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
 
     mkdir -p "$(dirname "$env_file")"
+    chmod 700 "$(dirname "$env_file")" 2>/dev/null || true
     if [[ ! -f "$env_file" ]]; then
         log_warn "配置文件不存在，将创建新文件: ${env_file}"
         cat > "$env_file" <<'EOF'
-# Bark 通知配置（由 compose_bark_menu.sh / compose_bark_inst.sh 管理）
+# Bark 通知配置（compose_bark 专用）
 # BARK_SERVER=https://api.day.app
 # BARK_KEY=
 # BARK_ICON=
