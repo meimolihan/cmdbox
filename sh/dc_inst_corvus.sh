@@ -20,6 +20,12 @@ DEFAULT_CONTAINER_NAME="corvus"
 
 # 官方镜像（Apache 2.0 开源，OpenResty + Go 控制服务 + React 面板）
 CORVUS_IMAGE="ghcr.io/corvus-gateway/gateway:latest"
+
+# 镜像路径（与官方一致，镜像站中转时拼接在站名后面）
+CORVUS_IMAGE_PATH="corvus-gateway/gateway:latest"
+
+# GHCR 国内加速镜像站候选（按顺序尝试，可用环境变量 CORVUS_MIRRORS 覆盖，空格分隔）
+DEFAULT_GHCR_MIRRORS="ghcr.nju.edu.cn ghcr.m.daocloud.io ghcr.dockerproxy.net"
 # ==============================================================================
 
 # ==== BOILERPLATE:START ====
@@ -310,6 +316,52 @@ get_setup_token() {
     return 1
 }
 
+# 拉取 Corvus 镜像：先直连 ghcr.io，失败后走国内加速镜像站，
+# 拉取成功后统一重命名为官方镜像名，保证 docker-compose.yml 保持官方原始配置。
+pull_corvus_image() {
+    local target="${CORVUS_IMAGE}"
+    local path="${CORVUS_IMAGE_PATH}"
+    local -a mirrors=()
+    local mirror=""
+    local i=""
+
+    if docker image inspect "${target}" >/dev/null 2>&1; then
+        log_ok "本地已存在镜像 ${target}，跳过拉取"
+        return 0
+    fi
+
+    for i in 1 2; do
+        log_info "尝试直连 ghcr.io 拉取镜像（第 ${i}/2 次）"
+        if docker pull "${target}"; then
+            log_ok "镜像拉取成功（直连 ghcr.io）"
+            return 0
+        fi
+        sleep_fractional 2
+    done
+
+    read -r -a mirrors <<< "${CORVUS_MIRRORS:-${DEFAULT_GHCR_MIRRORS}}"
+    log_warn "直连 ghcr.io 失败，切换到国内加速镜像站"
+    for mirror in "${mirrors[@]}"; do
+        [ -z "${mirror}" ] && continue
+        log_info "尝试镜像站：${mirror}"
+        if docker pull "${mirror}/${path}"; then
+            if docker tag "${mirror}/${path}" "${target}" >/dev/null 2>&1; then
+                log_ok "已通过 ${mirror} 拉取，并重命名为 ${target}（compose 无需改动）"
+                return 0
+            fi
+            log_error "镜像已拉取，但重命名 ${target} 失败"
+            return 1
+        fi
+        log_warn "镜像站 ${mirror} 拉取失败，继续尝试下一个"
+    done
+
+    log_error "所有镜像源均拉取失败，可任选一种方式解决后重跑本脚本："
+    log_error "  1. 手动拉取并重命名：docker pull ${mirrors[0]}/${path} && docker tag ${mirrors[0]}/${path} ${target}"
+    log_error "  2. 宿主机配代理：export HTTPS_PROXY=http://<代理IP>:<端口> 后再执行"
+    log_error "  3. 配 Docker 镜像加速：/etc/docker/daemon.json 增加 registry-mirrors 后重启 docker"
+    return 1
+}
+
 deploy_app() {
     local COMPOSE_DIR=""
     local ADMIN_PORT=""
@@ -416,7 +468,13 @@ ${PORTS_BLOCK}
       - ./data:/data
 DOCKER_COMPOSE_EOF
 
-    log_info "正在创建并启动容器（首次运行需拉取镜像，请稍候）"
+    log_info "正在准备镜像（首次运行需拉取镜像，ghcr.io 直连失败会自动走国内镜像站）"
+    if ! pull_corvus_image; then
+        break_end
+        return 1
+    fi
+
+    log_info "正在创建并启动容器"
     if docker_compose_run "docker-compose.yml" up -d; then
         log_ok "容器启动成功"
     else
