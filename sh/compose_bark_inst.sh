@@ -1,0 +1,493 @@
+#!/usr/bin/env bash
+# =============================================================================
+# check-docker-status.sh
+# 递归检查 Compose 目录下所有服务的容器状态，生成报告并通过 Bark 推送
+# 用法: ./check-docker-status.sh [目录]
+# 优先级: 位置参数 > 环境变量 > bark.env > 交互输入
+# 环境变量:
+#   COMPOSE_DIR           扫描目录 (位置参数优先)
+#   BARK_SERVER           Bark 服务器地址
+#   BARK_KEY              Bark 设备 Key
+#   BARK_ICON             通知图标 URL
+#   BARK_ENV_FILE         配置文件路径 (默认 /root/.mobufan/bark.env)
+# 配置文件: /root/.mobufan/bark.env  (BARK_SERVER / BARK_KEY / BARK_ICON / COMPOSE_DIR)
+#           只有交互输入的值才会写入文件；环境变量/传参为临时覆盖
+# 扫描范围: 指定目录的深度 1 和 2 (根目录直接文件 + 一级子目录)
+# =============================================================================
+
+set -uo pipefail
+
+# ---------- 全局默认值（幂等赋值） ----------
+BARK_SERVER_DEFAULT="${BARK_SERVER_DEFAULT:-https://api.day.app}"
+BARK_ENV_FILE_DEFAULT="${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}"
+GROUP_NAME_DEFAULT="${GROUP_NAME_DEFAULT:-docker-status}"
+
+# 结果回传变量（避免子 shell 丢失 local）
+TARGET_DIR_RESULT=""
+NEED_SAVE_COMPOSE_DIR=0
+
+# ---------- 配置文件保存 ----------
+
+# 保存 Bark 相关配置，保留文件中已有的 COMPOSE_DIR 行不变
+save_bark_env() {
+    local dir old_umask existing_compose_dir=""
+
+    if [[ -f "$BARK_ENV_FILE" ]]; then
+        existing_compose_dir=$(
+            set +u
+            # shellcheck disable=SC1090
+            source "$BARK_ENV_FILE" 2>/dev/null
+            printf '%s' "${COMPOSE_DIR:-}"
+        )
+    fi
+
+    dir="$(dirname "$BARK_ENV_FILE")"
+    mkdir -p "$dir"
+    chmod 700 "$dir"
+    old_umask=$(umask)
+    umask 077
+    {
+        [[ -n "${BARK_SERVER:-}" ]] && printf 'BARK_SERVER=%q\n' "$BARK_SERVER"
+        [[ -n "${BARK_KEY:-}" ]]    && printf 'BARK_KEY=%q\n'    "$BARK_KEY"
+        printf 'BARK_ICON=%q\n' "${BARK_ICON:-}"
+        [[ -n "$existing_compose_dir" ]] && printf 'COMPOSE_DIR=%q\n' "$existing_compose_dir"
+    } > "$BARK_ENV_FILE"
+    umask "$old_umask"
+    chmod 600 "$BARK_ENV_FILE"
+}
+
+# 只更新 COMPOSE_DIR 行，保留其他配置不变
+save_compose_dir_only() {
+    local val="$1" dir old_umask
+    dir="$(dirname "$BARK_ENV_FILE")"
+    mkdir -p "$dir"
+    chmod 700 "$dir"
+    old_umask=$(umask)
+    umask 077
+    if [[ -f "$BARK_ENV_FILE" ]]; then
+        grep -v '^COMPOSE_DIR=' "$BARK_ENV_FILE" > "$BARK_ENV_FILE.tmp" 2>/dev/null || true
+        printf 'COMPOSE_DIR=%q\n' "$val" >> "$BARK_ENV_FILE.tmp"
+        mv "$BARK_ENV_FILE.tmp" "$BARK_ENV_FILE"
+    else
+        printf 'COMPOSE_DIR=%q\n' "$val" > "$BARK_ENV_FILE"
+    fi
+    umask "$old_umask"
+    chmod 600 "$BARK_ENV_FILE"
+}
+
+# ---------- 解析扫描目录 ----------
+# 优先级: 传参 > 当前 COMPOSE_DIR (已含环境变量覆盖) > 交互输入
+# 结果: TARGET_DIR_RESULT=绝对路径; NEED_SAVE_COMPOSE_DIR=1 表示需要保存
+resolve_target_dir() {
+    local arg="${1:-}"
+    local saved_dir="${COMPOSE_DIR:-}"
+    NEED_SAVE_COMPOSE_DIR=0
+    TARGET_DIR_RESULT=""
+
+    # 1) 传参优先
+    if [[ -n "$arg" ]]; then
+        if [[ ! -d "$arg" ]]; then
+            echo "错误: 目录不存在: $arg" >&2
+            return 1
+        fi
+        TARGET_DIR_RESULT="$(cd "$arg" && pwd)"
+        return 0
+    fi
+
+    # 2) 用当前 COMPOSE_DIR（来自环境变量或文件）
+    if [[ -n "$saved_dir" && -d "$saved_dir" ]]; then
+        local src="文件"
+        [[ -n "${_env_compose_dir:-}" ]] && src="环境变量"
+        echo "使用扫描目录: $saved_dir (来源: $src)" >&2
+        TARGET_DIR_RESULT="$(cd "$saved_dir" && pwd)"
+        return 0
+    fi
+
+    if [[ -n "$saved_dir" ]]; then
+        echo "警告: 已配置的目录不存在: $saved_dir，需要重新指定" >&2
+    fi
+
+    # 3) 非交互失败
+    if [[ ! -t 0 ]]; then
+        echo "错误: 未提供目录且非交互环境，无法扫描" >&2
+        return 1
+    fi
+
+    # 4) 交互输入
+    {
+        echo "=================================================="
+        echo "请指定要扫描的 Compose 目录"
+        echo "=================================================="
+    } >&2
+    while true; do
+        local input
+        read -rp "Compose 目录 (直接回车退出): " input
+        if [[ -z "$input" ]]; then
+            echo "未输入目录，退出。" >&2
+            return 1
+        fi
+        if [[ -d "$input" ]]; then
+            TARGET_DIR_RESULT="$(cd "$input" && pwd)"
+            NEED_SAVE_COMPOSE_DIR=1
+            return 0
+        fi
+        echo "目录不存在: $input，请重新输入。" >&2
+    done
+}
+
+# ---------- Bark 校验 / 交互 ----------
+
+validate_bark_config() {
+    if [[ -z "${BARK_KEY:-}" ]]; then
+        echo "配置无效: BARK_KEY 为空"
+        return 1
+    fi
+    if [[ "$BARK_KEY" =~ [[:space:]] ]]; then
+        echo "配置无效: BARK_KEY 包含空白字符"
+        return 1
+    fi
+    if [[ ! "${BARK_SERVER:-}" =~ ^https?:// ]]; then
+        echo "配置无效: BARK_SERVER 必须以 http:// 或 https:// 开头 (当前: ${BARK_SERVER:-空})"
+        return 1
+    fi
+    return 0
+}
+
+validate_bark_icon() {
+    if [[ -z "${BARK_ICON:-}" ]]; then
+        return 0
+    fi
+    if [[ ! "$BARK_ICON" =~ ^https?:// ]]; then
+        echo "配置无效: BARK_ICON 必须以 http:// 或 https:// 开头 (当前: $BARK_ICON)"
+        return 1
+    fi
+    return 0
+}
+
+# 参数: 1=需要输入 server/key/icon; 0=只输入 icon
+interactive_bark_config() {
+    local need_core="${1:-1}"
+    echo
+    echo "=================================================="
+    echo "Bark 配置 ($BARK_ENV_FILE)"
+    echo "=================================================="
+    while true; do
+        if [[ "$need_core" == 1 ]]; then
+            read -rp "Bark 服务器地址 [${BARK_SERVER:-$BARK_SERVER_DEFAULT}]: " input_server
+            BARK_SERVER="${input_server:-${BARK_SERVER:-$BARK_SERVER_DEFAULT}}"
+
+            read -rsp "Bark 设备 Key (直接回车跳过推送): " input_key
+            echo
+            BARK_KEY="${input_key:-${BARK_KEY:-}}"
+
+            if [[ -z "$BARK_KEY" ]]; then
+                echo "未输入 Key，跳过 Bark 推送。"
+                return 1
+            fi
+        fi
+
+        read -rp "通知图标 URL [${BARK_ICON:-无}] (直接回车忽略): " input_icon
+        BARK_ICON="$input_icon"
+
+        local ok=1
+        if [[ "$need_core" == 1 ]] && ! validate_bark_config; then
+            ok=0
+        fi
+        if ! validate_bark_icon; then
+            ok=0
+        fi
+
+        if [[ $ok -eq 1 ]]; then
+            save_bark_env
+            echo "配置已保存到 $BARK_ENV_FILE (权限 600)"
+            return 0
+        fi
+        echo "配置无效，请重新输入。"
+        echo
+    done
+}
+
+# ---------- 主逻辑 ----------
+
+check_docker_status() {
+    local BARK_ENV_FILE="${BARK_ENV_FILE:-$BARK_ENV_FILE_DEFAULT}"
+    local report_file="/tmp/docker-status-report-$$.txt"
+    local group_name="$GROUP_NAME_DEFAULT"
+
+    # 1) 保存调用者通过环境变量传入的值（优先级高于文件）
+    local _env_bark_server="${BARK_SERVER:-}"
+    local _env_bark_key="${BARK_KEY:-}"
+    local _env_bark_icon="${BARK_ICON:-}"
+    local _env_compose_dir="${COMPOSE_DIR:-}"
+
+    # 2) 初始化变量
+    local BARK_KEY="" BARK_SERVER="$BARK_SERVER_DEFAULT" BARK_ICON=""
+    local COMPOSE_DIR=""
+    local CONFIG_VALID=0 ICON_KEY_PRESENT=0 PUSH_ENABLED=0
+
+    # 3) 加载文件
+    if [[ -f "$BARK_ENV_FILE" ]]; then
+        grep -q '^BARK_ICON=' "$BARK_ENV_FILE" && ICON_KEY_PRESENT=1
+        if bash -n "$BARK_ENV_FILE" 2>/dev/null; then
+            set -a
+            # shellcheck disable=SC1090
+            source "$BARK_ENV_FILE"
+            set +a
+            COMPOSE_DIR="${COMPOSE_DIR:-}"
+        else
+            echo "警告: $BARK_ENV_FILE 语法错误，已忽略" >&2
+        fi
+    else
+        echo "提示: 配置文件不存在: $BARK_ENV_FILE"
+    fi
+
+    # 4) 环境变量覆盖（高于文件）
+    [[ -n "$_env_bark_server" ]] && BARK_SERVER="$_env_bark_server"
+    [[ -n "$_env_bark_key" ]]    && BARK_KEY="$_env_bark_key"
+    [[ -n "$_env_bark_icon" ]]   && BARK_ICON="$_env_bark_icon"
+    [[ -n "$_env_compose_dir" ]] && COMPOSE_DIR="$_env_compose_dir"
+
+    # 5) 显示 Bark 配置来源
+    local _src=""
+    if [[ -n "$_env_bark_key" ]]; then
+        _src="环境变量"
+    elif [[ -f "$BARK_ENV_FILE" && -n "$BARK_KEY" ]]; then
+        _src="$BARK_ENV_FILE"
+    fi
+    [[ -n "$_src" ]] && echo "Bark 配置来源: $_src"
+
+    # 6) 校验 Bark 配置
+    if validate_bark_config; then
+        CONFIG_VALID=1
+        echo "Bark 配置有效"
+    else
+        echo "Bark 配置无效，需要配置"
+    fi
+
+    # 7) 解析扫描目录（传参 > 环境变量 > 文件 > 交互）
+    if ! resolve_target_dir "${1:-}"; then
+        return 1
+    fi
+    local target_dir="$TARGET_DIR_RESULT"
+
+    # 8) 交互输入的目录 → 保存到文件
+    if [[ $NEED_SAVE_COMPOSE_DIR -eq 1 ]]; then
+        save_compose_dir_only "$target_dir"
+        echo "已保存 COMPOSE_DIR 到 $BARK_ENV_FILE (权限 600)"
+    fi
+
+    # 9) Bark icon 补充 / 首次配置
+    if [[ $CONFIG_VALID -eq 1 ]]; then
+        if ! validate_bark_icon; then
+            if [[ -t 0 ]]; then
+                interactive_bark_config 0
+            else
+                BARK_ICON=""
+            fi
+        elif [[ $ICON_KEY_PRESENT -eq 0 && -z "$_env_bark_icon" && -t 0 ]]; then
+            echo "检测到配置文件缺少通知图标设置，进入补充配置 (可直接回车忽略)。"
+            interactive_bark_config 0
+        fi
+        PUSH_ENABLED=1
+    else
+        if [[ -t 0 ]]; then
+            if interactive_bark_config 1; then
+                PUSH_ENABLED=1
+            fi
+        else
+            echo "非交互环境且 Bark 配置无效，将跳过推送。" >&2
+        fi
+    fi
+    echo
+
+    # ---------- 依赖检查 ----------
+    if ! command -v docker >/dev/null 2>&1; then
+        echo "错误: 未找到 docker 命令" >&2
+        return 1
+    fi
+
+    local -a COMPOSE_CMD
+    if docker compose version >/dev/null 2>&1; then
+        COMPOSE_CMD=(docker compose)
+    elif command -v docker-compose >/dev/null 2>&1; then
+        COMPOSE_CMD=(docker-compose)
+    else
+        echo "错误: 未找到 docker compose 或 docker-compose" >&2
+        return 1
+    fi
+
+    echo "扫描目录: $target_dir"
+    echo "Compose 命令: ${COMPOSE_CMD[*]}"
+    echo
+
+    # ---------- 查找 Compose 文件 (深度 1-2) ----------
+    local -a COMPOSE_FILES
+    mapfile -t COMPOSE_FILES < <(
+        find "$target_dir" -mindepth 1 -maxdepth 2 -type f \( \
+            -name 'docker-compose.yml' -o -name 'docker-compose.yaml' -o \
+            -name 'compose.yml' -o -name 'compose.yaml' \
+        \) 2>/dev/null | sort
+    )
+
+    if [[ ${#COMPOSE_FILES[@]} -eq 0 ]]; then
+        echo "在 $target_dir 下 (深度 1-2) 未发现任何 Compose 文件。"
+        return 0
+    fi
+
+    echo "发现 ${#COMPOSE_FILES[@]} 个 Compose 文件 (深度 1-2)"
+    echo
+
+    # ---------- 报告初始化 ----------
+    {
+        echo "Docker Compose 状态报告"
+        echo "生成时间: $(date '+%Y-%m-%d %H:%M:%S')"
+        echo "扫描目录: $target_dir"
+        echo "Compose 命令: ${COMPOSE_CMD[*]}"
+        echo "扫描深度: 1-2"
+        echo "=================================================="
+        echo
+    } > "$report_file"
+
+    local total_services=0 running_count=0 stopped_count=0
+    local unhealthy_count=0 restarting_count=0 missing_count=0
+
+    local compose_file project_dir project_name
+    for compose_file in "${COMPOSE_FILES[@]}"; do
+        project_dir="$(dirname "$compose_file")"
+        project_name="$(basename "$project_dir")"
+        [[ "$project_dir" == "$target_dir" ]] && project_name="$(basename "$target_dir")"
+
+        echo "处理: $project_name"
+        {
+            echo "--------------------------------------------------"
+            echo "项目: $project_name"
+            echo "路径: $project_dir"
+            echo "文件: $compose_file"
+            echo "--------------------------------------------------"
+        } >> "$report_file"
+
+        local err_file="/tmp/compose-err-$$.txt"
+        local services compose_err
+        services=$(cd "$project_dir" && "${COMPOSE_CMD[@]}" -f "$compose_file" config --services 2>"$err_file")
+        compose_err=$(cat "$err_file" 2>/dev/null)
+        rm -f "$err_file"
+
+        if [[ -z "$services" ]]; then
+            {
+                echo "  ⚠ 未解析到服务。"
+                if [[ -n "$compose_err" ]]; then
+                    echo "  Compose 错误信息:"
+                    echo "$compose_err" | sed 's/^/    /'
+                else
+                    echo "  (该文件可能为空，或服务定义在 profiles 中未被激活)"
+                fi
+            } >> "$report_file"
+            echo >> "$report_file"
+            continue
+        fi
+
+        local service container_id container_name state health restart_count state_raw health_display
+        while IFS= read -r service; do
+            [[ -z "$service" ]] && continue
+            ((total_services++))
+
+            container_id=$(cd "$project_dir" && "${COMPOSE_CMD[@]}" -f "$compose_file" ps -q "$service" 2>/dev/null | head -n 1)
+
+            if [[ -z "$container_id" ]]; then
+                ((missing_count++))
+                printf "  %-24s | %-14s | %-12s | %-6s | %s\n" \
+                    "$service" "NOT CREATED" "-" "-" "-" >> "$report_file"
+                continue
+            fi
+
+            container_name=$(docker inspect --format='{{.Name}}' "$container_id" 2>/dev/null | sed 's|^/||')
+            state_raw=$(docker inspect --format='{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}|{{.RestartCount}}' "$container_id" 2>/dev/null)
+            IFS='|' read -r state health restart_count <<< "$state_raw"
+
+            case "$state" in
+                running)    ((running_count++)); [[ "$health" == "unhealthy" ]] && ((unhealthy_count++)) ;;
+                restarting) ((restarting_count++)); ((stopped_count++)) ;;
+                *)          ((stopped_count++)) ;;
+            esac
+
+            health_display="$health"
+            [[ "$health" == "none" ]] && health_display="(未配置)"
+            [[ "$health" == "unhealthy" ]] && health_display="UNHEALTHY"
+
+            printf "  %-24s | %-14s | %-12s | %-6s | 重启:%s\n" \
+                "$service" "$state" "$health_display" "$container_name" "$restart_count" >> "$report_file"
+        done <<< "$services"
+        echo >> "$report_file"
+    done
+
+    # ---------- 汇总 ----------
+    {
+        echo "=================================================="
+        echo "汇总"
+        echo "=================================================="
+        echo "总服务数:       $total_services"
+        echo "运行中:         $running_count"
+        echo "停止/异常:      $stopped_count"
+        echo "不健康:         $unhealthy_count"
+        echo "重启中:         $restarting_count"
+        echo "未创建容器:     $missing_count"
+        echo
+        echo "报告结束"
+    } >> "$report_file"
+
+    cat "$report_file"
+
+    # ---------- 推送 ----------
+    if [[ $PUSH_ENABLED -eq 1 ]]; then
+        local push_title push_body
+        if [[ $unhealthy_count -gt 0 || $stopped_count -gt 0 || $restarting_count -gt 0 || $missing_count -gt 0 ]]; then
+            push_title="⚠️ Docker 状态异常"
+        else
+            push_title="✅ Docker 状态正常"
+        fi
+
+        push_body=$(printf "容器目录: %s\n服务总计: %d\n运行状态: %d\n停止状态: %d\n不健康: %d\n未创建: %d\n\n详细报告: %s" \
+            "$target_dir" "$total_services" "$running_count" "$stopped_count" "$unhealthy_count" "$missing_count" "$report_file")
+
+        local json_payload
+        if command -v python3 >/dev/null 2>&1; then
+            json_payload=$(printf '%s' "$push_body" | python3 -c '
+import sys, json
+d = {"title": sys.argv[1], "body": sys.stdin.read(), "group": sys.argv[2], "sound": "alarm"}
+if len(sys.argv) > 3 and sys.argv[3]:
+    d["icon"] = sys.argv[3]
+print(json.dumps(d, ensure_ascii=False))
+' "$push_title" "$group_name" "${BARK_ICON:-}")
+        else
+            local escaped_body escaped_icon icon_part
+            escaped_body=$(printf '%s' "$push_body" | sed ':a;N;$!ba;s/\\/\\\\/g; s/"/\\"/g; s/\n/\\n/g')
+            if [[ -n "${BARK_ICON:-}" ]]; then
+                escaped_icon=$(printf '%s' "$BARK_ICON" | sed 's/\\/\\\\/g; s/"/\\"/g')
+                icon_part=",\"icon\":\"$escaped_icon\""
+            else
+                icon_part=""
+            fi
+            json_payload=$(printf '{"title":"%s","body":"%s","group":"%s","sound":"alarm"%s}' \
+                "$push_title" "$escaped_body" "$group_name" "$icon_part")
+        fi
+
+        if curl -sS -X POST "$BARK_SERVER/$BARK_KEY" \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d "$json_payload" >/dev/null; then
+            echo "Bark 推送已发送 (服务器: $BARK_SERVER)"
+        else
+            echo "Bark 推送失败，请检查服务器地址和 Key。" >&2
+        fi
+    else
+        echo
+        echo "未启用推送 (Bark 配置无效或用户跳过)。"
+    fi
+
+    return 0
+}
+
+# ---------- 入口 ----------
+if [[ "${BASH_SOURCE[0]:-}" == "${0:-}" ]]; then
+    check_docker_status "$@"
+    exit $?
+fi

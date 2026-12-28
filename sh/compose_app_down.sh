@@ -329,50 +329,136 @@ translate_restart_policy() {
     esac
 }
 
-get_restart_policy() {
-    local container_name="$1"
-    local policy
+format_time_local() {
+    local value="$1"
 
-    policy=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$container_name" 2>/dev/null || true)
-    translate_restart_policy "$policy"
-}
-
-get_running_time() {
-    local container_name="$1"
-    local started_at started_ts now_ts seconds
-
-    started_at=$(docker inspect --format '{{.State.StartedAt}}' "$container_name" 2>/dev/null || true)
-    if [[ -z "$started_at" || "$started_at" == "0001-01-01T00:00:00Z" ]]; then
+    if [[ -z "$value" || "$value" == "0001-01-01T00:00:00Z" ]]; then
         echo "无"
         return 0
     fi
 
-    started_ts=$(date -d "$started_at" +%s 2>/dev/null || true)
-    now_ts=$(date +%s)
-    if [[ -z "$started_ts" || ! "$started_ts" =~ ^[0-9]+$ ]]; then
-        echo "未知"
+    local ts
+    ts=$(date -d "$value" "+%Y-%m-%d %H:%M:%S" 2>/dev/null || true)
+    if [[ -z "$ts" ]]; then
+        echo "$value"
         return 0
     fi
 
-    seconds=$((now_ts - started_ts))
-    if (( seconds < 0 )); then
-        seconds=0
-    fi
-
-    printf '%d天 %d小时 %d分钟\n' "$((seconds / 86400))" "$((seconds % 86400 / 3600))" "$((seconds % 3600 / 60))"
+    echo "$ts"
 }
 
-get_container_id() {
-    local container_name="$1"
-    local container_id
+format_memory_limit() {
+    local bytes="$1"
 
-    container_id=$(docker inspect --format '{{.Id}}' "$container_name" 2>/dev/null || true)
-    if [[ -z "$container_id" ]]; then
-        echo "无"
+    if [[ -z "$bytes" || ! "$bytes" =~ ^[0-9]+$ || "$bytes" -eq 0 ]]; then
+        echo "无限制"
         return 0
     fi
 
-    printf '%.12s\n' "$container_id"
+    if (( bytes % 1073741824 == 0 )); then
+        printf '%dGiB\n' "$((bytes / 1073741824))"
+        return 0
+    fi
+
+    if (( bytes % 1048576 == 0 )); then
+        printf '%dMiB\n' "$((bytes / 1048576))"
+        return 0
+    fi
+
+    if (( bytes >= 1073741824 )); then
+        awk "BEGIN {printf \"%.2fGiB\\n\", $bytes/1073741824}"
+        return 0
+    fi
+
+    awk "BEGIN {printf \"%.2fMiB\\n\", $bytes/1048576}"
+}
+
+format_cpu_limit() {
+    local nano="$1"
+
+    if [[ -z "$nano" || ! "$nano" =~ ^[0-9]+$ || "$nano" -eq 0 ]]; then
+        echo "无限制"
+        return 0
+    fi
+
+    awk "BEGIN {v=$nano/1000000000; if (v==int(v)) printf \"%d\\n\", v; else printf \"%.2f\\n\", v}"
+}
+
+format_resource_limit() {
+    local memory_bytes="$1"
+    local nano_cpus="$2"
+    local mem cpu
+
+    mem=$(format_memory_limit "$memory_bytes")
+    cpu=$(format_cpu_limit "$nano_cpus")
+    printf '内存 %s / CPU %s\n' "$mem" "$cpu"
+}
+
+format_error_info() {
+    local oom="$1"
+    local error="$2"
+
+    if [[ "$oom" == "true" && -n "$error" ]]; then
+        printf 'OOMKilled; %s\n' "$error"
+        return 0
+    fi
+
+    if [[ "$oom" == "true" ]]; then
+        echo "OOMKilled"
+        return 0
+    fi
+
+    if [[ -n "$error" ]]; then
+        echo "$error"
+        return 0
+    fi
+
+    echo "无"
+}
+
+get_container_details() {
+    local container_name="$1"
+    local fmt raw
+    local cid restart started_at created_at finished_at oom error mem_limit nano_cpus
+    local running_time started_ts now_ts seconds
+
+    fmt='{{.Id}}{{"\t"}}{{.HostConfig.RestartPolicy.Name}}{{"\t"}}{{.State.StartedAt}}{{"\t"}}{{.Created}}{{"\t"}}{{.State.FinishedAt}}{{"\t"}}{{.State.OOMKilled}}{{"\t"}}{{.State.Error}}{{"\t"}}{{.HostConfig.Memory}}{{"\t"}}{{.HostConfig.NanoCpus}}'
+    raw=$(docker inspect --format "$fmt" "$container_name" 2>/dev/null || true)
+
+    if [[ -z "$raw" ]]; then
+        printf '无\n无\n无\n无\n无\n无\n内存 无限制 / CPU 无限制\n无\n'
+        return 0
+    fi
+
+    IFS=$'\t' read -r cid restart started_at created_at finished_at oom error mem_limit nano_cpus <<< "$raw"
+
+    if [[ -n "${cid:-}" ]]; then
+        printf '%.12s\n' "$cid"
+    else
+        echo "无"
+    fi
+
+    translate_restart_policy "${restart:-}"
+
+    if [[ -z "${started_at:-}" || "${started_at:-}" == "0001-01-01T00:00:00Z" ]]; then
+        echo "无"
+    else
+        started_ts=$(date -d "$started_at" +%s 2>/dev/null || true)
+        now_ts=$(date +%s)
+        if [[ -n "$started_ts" && "$started_ts" =~ ^[0-9]+$ ]]; then
+            seconds=$((now_ts - started_ts))
+            (( seconds < 0 )) && seconds=0
+            printf '%d天 %d小时 %d分钟\n' "$((seconds / 86400))" "$((seconds % 86400 / 3600))" "$((seconds % 3600 / 60))"
+        else
+            echo "未知"
+        fi
+    fi
+
+    format_time_local "${created_at:-}"
+    format_time_local "${started_at:-}"
+    format_time_local "${finished_at:-}"
+    format_resource_limit "${mem_limit:-0}" "${nano_cpus:-0}"
+    format_error_info "${oom:-false}" "${error:-}"
 }
 
 show_empty_service() {
@@ -384,6 +470,11 @@ show_empty_service() {
     echo -e "容器状态：${gl_huang}未创建/已删除${gl_bai}"
     echo -e "运行时长：${gl_hui}无${gl_bai}"
     echo -e "重启策略：${gl_hui}无${gl_bai}"
+    echo -e "创建时间：${gl_hui}无${gl_bai}"
+    echo -e "启动时间：${gl_hui}无${gl_bai}"
+    echo -e "结束时间：${gl_hui}无${gl_bai}"
+    echo -e "资源限制：${gl_hui}无${gl_bai}"
+    echo -e "错误信息：${gl_hui}无${gl_bai}"
     echo -e "容器端口：${gl_hui}无${gl_bai}"
 }
 
@@ -394,14 +485,22 @@ show_container_info() {
     local status
     local ports
     local cn_status
+    local container_id restart_policy running_time created_at started_at finished_at resource_limit error_info
 
     while IFS='|' read -r name status ports; do
         [[ -z "$name" ]] && continue
 
         cn_status=$(translate_status "$status")
-        restart_policy="$(get_restart_policy "$name")"
-        running_time="$(get_running_time "$name")"
-        container_id="$(get_container_id "$name")"
+        local details
+        mapfile -t details < <(get_container_details "$name")
+        container_id="${details[0]:-无}"
+        restart_policy="${details[1]:-无}"
+        running_time="${details[2]:-无}"
+        created_at="${details[3]:-无}"
+        started_at="${details[4]:-无}"
+        finished_at="${details[5]:-无}"
+        resource_limit="${details[6]:-无}"
+        error_info="${details[7]:-无}"
 
         printf '服务名称：%-20s\n' "$service"
         echo -e "容器名称：${gl_lan}${name}${gl_bai}"
@@ -409,6 +508,11 @@ show_container_info() {
         echo -e "容器状态：${cn_status}"
         echo -e "运行时长：${gl_lan}${running_time}${gl_bai}"
         echo -e "重启策略：${gl_huang}${restart_policy}${gl_bai}"
+        echo -e "创建时间：${gl_lan}${created_at}${gl_bai}"
+        echo -e "启动时间：${gl_lan}${started_at}${gl_bai}"
+        echo -e "结束时间：${gl_lan}${finished_at}${gl_bai}"
+        echo -e "资源限制：${gl_lan}${resource_limit}${gl_bai}"
+        echo -e "错误信息：${gl_lan}${error_info}${gl_bai}"
         echo -e "容器端口：${ports:-无}"
     done <<<"$container_info"
 }
