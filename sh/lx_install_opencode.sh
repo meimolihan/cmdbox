@@ -150,6 +150,21 @@ fi
 VER_OUT=$(${INSTALL_BIN} --version 2>/dev/null || true)
 ok "程序版本: ${VER_OUT}"
 
+# 版本自适应：opencode v2 起移除了 web 子命令，只有 serve 支持 --hostname/--port
+if "${INSTALL_BIN}" serve --help >/dev/null 2>&1; then
+    OPENCODE_SUBCMD="serve"
+else
+    OPENCODE_SUBCMD="web"
+fi
+ok "启动子命令: ${OPENCODE_SUBCMD}"
+
+# 密码变量名随版本切换：v2 只认 OPENCODE_PASSWORD，v1 用 OPENCODE_SERVER_PASSWORD
+if [[ "${OPENCODE_SUBCMD}" == "serve" ]]; then
+    OPENCODE_PASSWORD_ENV="OPENCODE_PASSWORD"
+else
+    OPENCODE_PASSWORD_ENV="OPENCODE_SERVER_PASSWORD"
+fi
+
 section "生成 systemd service /etc/systemd/system/opencode.service"
 cat > /etc/systemd/system/opencode.service <<'EOF'
 [Unit]
@@ -159,7 +174,7 @@ After=network.target
 Type=simple
 User=root
 {{ENV_PASSWORD}}
-ExecStart={{BIN}} web --hostname 0.0.0.0 --port {{PORT}}
+ExecStart={{BIN}} {{SUBCMD}} --hostname 0.0.0.0 --port {{PORT}}
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -172,10 +187,11 @@ EOF
 if [[ "${PASSWORD}" == "" ]];then
     sed -i "s|{{ENV_PASSWORD}}||g" /etc/systemd/system/opencode.service
 else
-    sed -i "s|{{ENV_PASSWORD}}|Environment=\"OPENCODE_SERVER_PASSWORD=${PASSWORD}\"|g" /etc/systemd/system/opencode.service
+    sed -i "s|{{ENV_PASSWORD}}|Environment=\"${OPENCODE_PASSWORD_ENV}=${PASSWORD}\"|g" /etc/systemd/system/opencode.service
 fi
 sed -i "s|{{BIN}}|${INSTALL_BIN}|g" /etc/systemd/system/opencode.service
 sed -i "s|{{PORT}}|${PORT}|g" /etc/systemd/system/opencode.service
+sed -i "s|{{SUBCMD}}|${OPENCODE_SUBCMD}|g" /etc/systemd/system/opencode.service
 
 systemctl daemon-reload
 systemctl enable --now opencode

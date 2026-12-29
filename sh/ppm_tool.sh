@@ -7,6 +7,7 @@
 : "${SHOW_DOCKERHUB_INFO:=1}"
 : "${PRE_CLEAN_REMOTE_TAG:=1}"
 : "${LOCAL_DOCKER_LOGIN:=1}"
+SCRIPT_VERSION="2.1.0"
 
 list_color_init() {
     export gl_hui=$'\033[38;5;59m'
@@ -25,6 +26,33 @@ log_info()  { echo -e "${gl_lan}[信息]${gl_bai} $*"; }
 log_ok()    { echo -e "${gl_lv}[成功]${gl_bai} $*"; }
 log_warn()  { echo -e "${gl_huang}[警告]${gl_bai} $*"; }
 log_error() { echo -e "${gl_hong}[错误]${gl_bai} $*" >&2; }
+
+run_remote_script() {
+    # 远程脚本安全执行：下载到临时文件 → 校验非空 → 执行，失败不静默
+    local url="${1:-}"
+    shift
+    local tmp rc
+    if [ -z "$url" ]; then
+        log_error "脚本地址为空，已跳过执行"
+        return 1
+    fi
+    tmp="$(mktemp "/tmp/remote_script.XXXXXX.sh" 2>/dev/null)" || {
+        log_error "创建临时文件失败，已跳过执行"
+        return 1
+    }
+    if ! curl -fsSL --max-time 120 --retry 2 -o "$tmp" "$url" || [ ! -s "$tmp" ]; then
+        log_error "脚本下载失败：${url}"
+        rm -f "$tmp"
+        return 1
+    fi
+    bash "$tmp" "$@"
+    rc=$?
+    rm -f "$tmp"
+    if [ "$rc" -ne 0 ]; then
+        log_warn "远程脚本执行结束，退出码 ${rc}（${url}）"
+    fi
+    return "$rc"
+}
 
 load_gh_token() {
     [[ -n "${GH_TOKEN:-}" ]] && return 0
@@ -1151,10 +1179,15 @@ show_service_url() {
     [ -z "$ip" ] && ip=$(ifconfig | grep -Eo 'inet (addr:)?([0-9]*\.){3}[0-9]*' | grep -Eo '([0-9]*\.){3}[0-9]*' | grep -v '127.0.0.1' | head -1)
     [ -z "$ip" ] && ip="127.0.0.1"
 
+    # opencode 对外入口由反向代理提供，固定显示 8456（改端口只改这里）
+    if [ "$service" = "opencode" ]; then
+        port=8456
+    fi
+
     if svc_running "$service"; then
         if [ -z "$port" ]; then
             local exec_cmd
-            exec_cmd=$(systemctl show -p ExecStart "$service" 2>/dev/null | cut -d= -f2-)
+            exec_cmd=$(systemctl show -p ExecStart --value "$service" 2>/dev/null)
             port=$(echo "$exec_cmd" | grep -oE ' -{1,2}port[ =]+[0-9]+' | grep -oE '[0-9]+' | head -1)
             [ -z "$port" ] && port=$(echo "$exec_cmd" | grep -oE -e '--bind 0\.0\.0\.0:[0-9]+' | grep -oE '[0-9]+$' | head -1)
         fi
@@ -1165,7 +1198,7 @@ show_service_url() {
 
         if [ -z "$port" ] && command -v ss >/dev/null 2>&1;then
             local pid
-            pid=$(systemctl show -p MainPID "$service" 2>/dev/null | cut -d= -f2-)
+            pid=$(systemctl show -p MainPID --value "$service" 2>/dev/null)
             if [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 0 ]];then
                 port=$(ss -tlnp 2>/dev/null | grep ",pid=$pid," | grep -oE ':[0-9]+' | sed 's/^://' | head -1)
             fi
@@ -1187,7 +1220,7 @@ show_service_url() {
 
     if [ -z "$port" ] && command -v journalctl >/dev/null 2>&1; then
         port=$(journalctl -u "$service" --no-pager -n 200 -o cat 2>/dev/null \
-            | grep -E 'msg":"fan-video 启动于 :[0-9]+|Listening at: http://0\.0\.0\.0:[0-9]+|Server\(http\) is running on: http://localhost:[0-9]+|Listening and serving HTTP on :[0-9]+' \
+            | grep -E '启动于 ?: ?[0-9]+|Listening at: http://0\.0\.0\.0:[0-9]+|Server\(http\) is running on: http://localhost:[0-9]+|Listening and serving HTTP on :[0-9]+' \
             | grep -oE ':[0-9]+$' | sed 's/^://' | head -1)
     fi
 
@@ -1207,33 +1240,55 @@ show_service_status() {
     local service="${1:-opencode}"
     local alias_name="${2:-}"
     local version=""
-    local ver_regex='\b(v[0-9]+\.[0-9]+\.[0-9]+|[0-9]+\.[0-9]+\.[0-9]+)\b'
     service="$(svc_resolve_name "$service" "$alias_name")"
-    if command -v "$service" &>/dev/null; then
-        version=$("$service" --version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
-        [ -z "$version" ] && version=$("$service" version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
+
+    local exec_path=""
+    if command -v "$service" >/dev/null 2>&1; then
+        exec_path="$(command -v "$service")"
     fi
-    if [ -z "$version" ]; then
-        local exec_path
-        exec_path=$(systemctl show -p ExecStart "$service" 2>/dev/null | cut -d= -f2 | awk '{print $1}')
-        if [ -n "$exec_path" ] && [ -x "$exec_path" ]; then
-            version=$("$exec_path" --version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
-            [ -z "$version" ] && version=$("$exec_path" version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
+
+    if [ -z "$exec_path" ] && [ -f "/etc/systemd/system/${service}.service" ]; then
+        exec_path="$(systemctl show -p ExecStart --value "$service" 2>/dev/null | sed -n 's/.*path=\([^ ;]*\).*/\1/p')"
+    fi
+
+    if [ -z "$exec_path" ] && [ "$service" = "opencode" ] && [ -x "${HOME}/.opencode/bin/opencode" ]; then
+        exec_path="${HOME}/.opencode/bin/opencode"
+    fi
+
+    if [ -n "$exec_path" ] && [ -x "$exec_path" ]; then
+        version=$("$exec_path" --version 2>/dev/null | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+        if [ -z "$version" ]; then
+            version=$("$exec_path" version 2>/dev/null | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)
         fi
     fi
-    if [ -z "$version" ] && command -v journalctl &>/dev/null; then
-        version=$(journalctl -u "$service" --no-pager -n 50 -o cat 2>/dev/null | grep -oE "$ver_regex" | head -1)
+
+    if [ -z "$version" ] && command -v journalctl >/dev/null 2>&1; then
+        version=$(journalctl -u "$service" --no-pager -n 200 -o cat 2>/dev/null \
+            | grep -iE 'version|release|v[0-9]+\.[0-9]+\.[0-9]+' \
+            | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)
     fi
-    if [[ ! "$version" =~ $ver_regex ]]; then
-        version=""
-    fi
+
     if svc_running "$service"; then
         echo -e "运行状态：${gl_lv}$service 正在运行${gl_bai}"
     else
-        echo -e "运行状态：${gl_hong}$service 未运行${gl_bai}"
+        local sub_state restarts
+        sub_state=$(systemctl show -p SubState --value "$service" 2>/dev/null)
+        restarts=$(systemctl show -p NRestarts --value "$service" 2>/dev/null)
+        case "$sub_state" in
+            auto-restart)
+                echo -e "运行状态：${gl_hong}$service 正在反复重启（已重启 ${restarts:-?} 次）${gl_bai}"
+                ;;
+            start|start-pre|start-post|auto-start)
+                echo -e "运行状态：${gl_huang}$service 正在启动${gl_bai}"
+                ;;
+            *)
+                echo -e "运行状态：${gl_hong}$service 未运行${gl_bai}"
+                ;;
+        esac
     fi
+
     if [ -n "$version" ]; then
-        echo -e "版本信息：${gl_huang}$version${gl_bai}"
+        echo -e "版本信息：${gl_huang}v${version#v}${gl_bai}"
     else
         echo -e "版本信息：${gl_huang}无法获取${gl_bai}"
     fi
@@ -1856,7 +1911,7 @@ docker_compose_manager() {
                 echo
                 echo -e "${gl_huang}$current_dir_name${gl_bai}服务列表 & 实时资源占用（Ctrl-C 退出）"
                 echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-                bash <(curl -sL https://cmdbox.meimolihan.eu.org/sh/docker_occupy_list.sh) $current_dir_name
+                run_remote_script https://cmdbox.meimolihan.eu.org/sh/docker_occupy_list.sh $current_dir_name
                 echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
                 ;;
             14)
@@ -2340,17 +2395,17 @@ manage_fan_video() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) "/vol2/1000/file/backup/fan-video-backup" 6
+            run_remote_script ${BACKUP_SCRIPT_URL} "/vol2/1000/file/backup/fan-video-backup" 6
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL}) "/vol2/1000/file/backup/fan-video-backup"
+            run_remote_script ${RECOVER_SCRIPT_URL} "/vol2/1000/file/backup/fan-video-backup"
             break_end
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -2483,17 +2538,17 @@ manage_studybuddy() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) "/var/lib/StudyBuddy/backup" 6
+            run_remote_script ${BACKUP_SCRIPT_URL} "/var/lib/StudyBuddy/backup" 6
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL}) "/var/lib/StudyBuddy/backup"
+            run_remote_script ${RECOVER_SCRIPT_URL} "/var/lib/StudyBuddy/backup"
             break_end
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -2510,6 +2565,147 @@ manage_studybuddy() {
     done
 }
 
+oc_has_proxy() {
+    [ -f /etc/systemd/system/opencode-proxy.service ]
+}
+
+oc_repair_unit() {
+    # 把存在 v1/v2 语法差异的 systemd 单元改成与当前版本匹配的启动命令
+    local unit="/etc/systemd/system/opencode.service"
+    local bin="/root/.opencode/bin/opencode"
+    [ -f "$unit" ] || return 1
+    [ -x "$bin" ] || bin="$(command -v opencode 2>/dev/null)"
+    [ -n "$bin" ] && [ -x "$bin" ] || return 1
+
+    # v2 及以上才有 serve 子命令（web 已被移除）
+    if "$bin" serve --help 2>/dev/null | grep -q -- '--hostname'; then
+        if grep -qE 'opencode web ' "$unit"; then
+            local pw port
+            pw=$(sed -n 's/^Environment="OPENCODE_PASSWORD=//p' "$unit" | sed 's/"$//' | head -1)
+            if [ -z "$pw" ]; then
+                pw=$(openssl rand -hex 12 2>/dev/null || date +%s%N | sha256sum | cut -c1-24)
+            fi
+            if oc_has_proxy; then
+                sed -i "s#^ExecStart=.*#ExecStart=${bin} serve --hostname 127.0.0.1 --port 18456#" "$unit"
+            else
+                port=$(sed -n 's/.*--port \([0-9]\+\).*/\1/p' "$unit" | head -1)
+                [ -z "$port" ] && port=8456
+                sed -i "s#^ExecStart=.*#ExecStart=${bin} serve --hostname 0.0.0.0 --port ${port}#" "$unit"
+            fi
+            grep -q '^Environment="OPENCODE_PASSWORD=' "$unit" || \
+                sed -i "/^User=root$/a Environment=\"OPENCODE_PASSWORD=${pw}\"" "$unit"
+            systemctl daemon-reload
+            systemctl restart opencode 2>/dev/null
+            oc_has_proxy && systemctl restart opencode-proxy 2>/dev/null
+            # 装完可能没写密码变量（例如 -pw ""），有代理时补一个，否则免密入口会 401
+            if oc_has_proxy && [ -z "$(oc_unit_password)" ]; then
+                oc_write_password "$(openssl rand -hex 12 2>/dev/null || date +%s%N | sha256sum | cut -c1-24)" >/dev/null 2>&1
+                systemctl restart opencode 2>/dev/null
+                sleep_fractional 2
+            fi
+            oc_has_proxy && [ "$(oc_auth_state)" = "免密" ] && oc_proxy_auth on >/dev/null 2>&1
+            log_ok "启动命令已修正为 ${bin} serve"
+            oc_has_proxy || log_warn "未检测到免密代理，访问密码：${pw}"
+            return 0
+        fi
+    fi
+    return 0
+}
+
+oc_auth_state() {
+    # 判断对外入口当前是免密还是需要密码（依据代理配置里是否注入凭据头）
+    if [ ! -f /etc/opencode-proxy/nginx.conf ]; then
+        printf '%s' "未部署代理"
+        return 1
+    fi
+    if grep -qE '^[[:space:]]*proxy_set_header[[:space:]]+Authorization' /etc/opencode-proxy/nginx.conf; then
+        printf '%s' "免密"
+    else
+        printf '%s' "需要密码"
+    fi
+}
+
+oc_unit_password() {
+    # 从 opencode.service 读取当前密码（兼容 v2 的 OPENCODE_PASSWORD 与 v1 的 OPENCODE_SERVER_PASSWORD）
+    sed -n 's/^Environment="OPENCODE_\(PASSWORD\|SERVER_PASSWORD\)=//p' /etc/systemd/system/opencode.service 2>/dev/null \
+        | sed 's/"$//' | head -1
+}
+
+oc_write_password() {
+    # 把密码写入 opencode.service 的 Environment 行（统一写成 v2 的 OPENCODE_PASSWORD）
+    local pw="${1:-}" unit="/etc/systemd/system/opencode.service"
+    if [ -z "$pw" ]; then
+        log_error "密码为空，未写入"
+        return 1
+    fi
+    if [ ! -f "$unit" ]; then
+        log_error "未找到 ${unit}"
+        return 1
+    fi
+    if grep -qE '^Environment="OPENCODE_(PASSWORD|SERVER_PASSWORD)=' "$unit"; then
+        sed -i "s#^Environment=\"OPENCODE_\(PASSWORD\|SERVER_PASSWORD\)=.*\"\$#Environment=\"OPENCODE_PASSWORD=${pw}\"#" "$unit"
+    else
+        sed -i "/^User=root\$/a Environment=\"OPENCODE_PASSWORD=${pw}\"" "$unit"
+    fi
+    systemctl daemon-reload
+}
+
+oc_proxy_auth() {
+    # on  = 注入凭据头（对外免密）
+    # off = 不注入（对外需要密码）
+    local mode="${1:-on}" conf="/etc/opencode-proxy/nginx.conf" pw b64 tmp last
+    if [ ! -f "$conf" ]; then
+        log_error "未找到代理配置：${conf}"
+        return 1
+    fi
+    tmp="$(mktemp)" || return 1
+    if [ "$mode" = "on" ]; then
+        pw="$(oc_unit_password)"
+        if [ -z "$pw" ]; then
+            rm -f "$tmp"
+            log_error "opencode.service 中没有密码变量，无法生成认证头"
+            return 1
+        fi
+        b64="$(printf 'opencode:%s' "$pw" | base64 -w0 2>/dev/null)"
+        if [ -z "$b64" ]; then
+            rm -f "$tmp"
+            log_error "生成认证头失败"
+            return 1
+        fi
+        grep -vE '^[[:space:]]*proxy_set_header[[:space:]]+Authorization' "$conf" > "$tmp"
+        # 插到最后一个 proxy_set_header 之后，保证反复开关后配置顺序不变
+        last="$(grep -nE '^[[:space:]]*proxy_set_header' "$tmp" | tail -1 | cut -d: -f1)"
+        if [ -z "$last" ]; then
+            last="$(grep -nE 'proxy_pass http://127\.0\.0\.1:18456;' "$tmp" | tail -1 | cut -d: -f1)"
+        fi
+        if [ -n "$last" ]; then
+            awk -v n="$last" -v b64="$b64" '{ print } NR==n { print "            proxy_set_header Authorization     \"Basic " b64 "\";" }' "$tmp" > "${tmp}.new"
+            mv -f "${tmp}.new" "$tmp"
+        else
+            printf '%s\n' "            proxy_set_header Authorization     \"Basic ${b64}\";" >> "$tmp"
+        fi
+    else
+        grep -vE '^[[:space:]]*proxy_set_header[[:space:]]+Authorization' "$conf" > "$tmp"
+    fi
+    if [ ! -s "$tmp" ]; then
+        rm -f "$tmp"
+        log_error "代理配置改写失败，已放弃（原文件未改动）"
+        return 1
+    fi
+    cat "$tmp" > "$conf"
+    rm -f "$tmp"
+    if ! systemctl reload opencode-proxy >/dev/null 2>&1; then
+        systemctl restart opencode-proxy >/dev/null 2>&1
+    fi
+    sleep_fractional 1
+    return 0
+}
+
+oc_api_code() {
+    # 取代理入口 /api/info 的 HTTP 状态码，用于校验切换是否生效
+    curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8456/api/info 2>/dev/null
+}
+
 manage_opencode() {
     while true; do
         clear
@@ -2518,11 +2714,25 @@ manage_opencode() {
         echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
         show_service_status opencode
         show_service_url opencode
+        local auth_state
+        auth_state="$(oc_auth_state)"
+        case "$auth_state" in
+        免密)
+            echo -e "访问方式：${gl_lv}免密（浏览器直连，无需密码）${gl_bai}"
+            ;;
+        需要密码)
+            echo -e "访问方式：${gl_hong}需要密码（浏览器会进入登录页）${gl_bai}"
+            ;;
+        *)
+            echo -e "访问方式：${gl_huang}${auth_state}${gl_bai}"
+            ;;
+        esac
         echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
         echo -e "${gl_bufan}1.  ${gl_bai}停止 OpenCode          ${gl_bufan}2.  ${gl_bai}启动 OpenCode"
         echo -e "${gl_bufan}3.  ${gl_bai}重启 OpenCode          ${gl_bufan}4.  ${gl_bai}查看服务状态"
-        echo -e "${gl_bufan}5.  ${gl_bai}查看开机自启状态       ${gl_bufan}6.  ${gl_bai}禁用开机自启"
-        echo -e "${gl_bufan}7.  ${gl_bai}查看日志               ${gl_bufan}8.  ${gl_bai}实时跟踪日志"
+        echo -e "${gl_bufan}5.  ${gl_bai}查看开机自启状态       ${gl_bufan}6.  ${gl_bai}开机自启开关"
+        echo -e "${gl_bufan}7.  ${gl_bai}关闭密码访问           ${gl_bufan}8.  ${gl_bai}开启密码访问"
+        echo -e "${gl_bufan}9.  ${gl_bai}查看日志               ${gl_bufan}10. ${gl_bai}实时跟踪日志"
         echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
         echo -e "${gl_lv}66. ${gl_bai}安装 OpenCode          ${gl_hong}99. ${gl_bai}卸载 OpenCode"
         echo -e "${gl_huang}0.  ${gl_bai}返回上一级选单         ${gl_hong}00. ${gl_bai}退出脚本"
@@ -2533,8 +2743,13 @@ manage_opencode() {
             echo -e ""
             echo -e "${gl_zi}>>> 正在停止 OpenCode 服务 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            sudo systemctl stop opencode
-            log_ok "OpenCode 服务已停止"
+            oc_has_proxy && sudo systemctl stop opencode-proxy 2>/dev/null
+            sudo systemctl stop opencode 2>/dev/null
+            if systemctl is-active --quiet opencode; then
+                log_error "OpenCode 服务停止失败，请查看日志（选项 9）"
+            else
+                log_ok "OpenCode 服务已停止"
+            fi
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
@@ -2542,8 +2757,15 @@ manage_opencode() {
             echo -e ""
             echo -e "${gl_zi}>>> 正在启动 OpenCode 服务 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            sudo systemctl start opencode
-            log_ok "OpenCode 服务已启动"
+            sudo systemctl start opencode 2>/dev/null
+            oc_has_proxy && sudo systemctl start opencode-proxy 2>/dev/null
+            sleep_fractional 2
+            if systemctl is-active --quiet opencode; then
+                log_ok "OpenCode 服务已启动"
+            else
+                log_warn "OpenCode 未进入运行状态，最近 5 行日志："
+                sudo journalctl -u opencode -n 5 --no-pager 2>/dev/null
+            fi
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
@@ -2551,8 +2773,15 @@ manage_opencode() {
             echo -e ""
             echo -e "${gl_zi}>>> 正在重启 OpenCode 服务 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            sudo systemctl restart opencode
-            log_ok "OpenCode 服务已重启"
+            sudo systemctl restart opencode 2>/dev/null
+            oc_has_proxy && sudo systemctl restart opencode-proxy 2>/dev/null
+            sleep_fractional 2
+            if systemctl is-active --quiet opencode; then
+                log_ok "OpenCode 服务已重启"
+            else
+                log_warn "重启后未进入运行状态，最近 5 行日志："
+                sudo journalctl -u opencode -n 5 --no-pager 2>/dev/null
+            fi
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
@@ -2560,7 +2789,11 @@ manage_opencode() {
             echo -e ""
             echo -e "${gl_zi}>>> OpenCode 服务状态 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            sudo systemctl status opencode
+            if systemctl cat opencode >/dev/null 2>&1; then
+                sudo systemctl status opencode --no-pager -l
+            else
+                log_error "未安装 OpenCode 系统服务，请先执行选项 66"
+            fi
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
@@ -2568,47 +2801,195 @@ manage_opencode() {
             echo -e ""
             echo -e "${gl_zi}>>> OpenCode 开机自启状态 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            local status=$(sudo systemctl is-enabled opencode 2>/dev/null)
+            local status
+            status=$(sudo systemctl is-enabled opencode 2>/dev/null)
             case "$status" in
-                enabled)   echo -e "已启用" ;;
-                disabled)  echo -e "已禁用" ;;
-                static)    echo "静态（非服务单元）" ;;
-                indirect)  echo "间接（依赖其他单元）" ;;
-                *)         echo "$status" ;;
+                enabled)  echo -e "开机自启：${gl_lv}已启用${gl_bai}" ;;
+                disabled) echo -e "开机自启：${gl_hong}已禁用${gl_bai}" ;;
+                static)   echo -e "开机自启：${gl_huang}静态（由其他单元拉起）${gl_bai}" ;;
+                indirect) echo -e "开机自启：${gl_huang}间接（依赖其他单元）${gl_bai}" ;;
+                "")       log_error "未安装 OpenCode 系统服务，请先执行选项 66" ;;
+                *)        echo -e "开机自启：${gl_huang}$status${gl_bai}" ;;
             esac
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
         6)
             echo -e ""
-            echo -e "${gl_zi}>>> 正在禁用 OpenCode 开机自启 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
+            echo -e "${gl_zi}>>> OpenCode 开机自启开关 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            sudo systemctl disable opencode
-            log_ok "已禁用 OpenCode 开机自启"
+            if [ "$(systemctl is-enabled opencode 2>/dev/null)" = "enabled" ]; then
+                sudo systemctl disable opencode 2>/dev/null
+                oc_has_proxy && sudo systemctl disable opencode-proxy 2>/dev/null
+                log_ok "已禁用 OpenCode 开机自启"
+            else
+                sudo systemctl enable opencode 2>/dev/null
+                oc_has_proxy && sudo systemctl enable opencode-proxy 2>/dev/null
+                log_ok "已启用 OpenCode 开机自启"
+            fi
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
         7)
             echo -e ""
-            echo -e "${gl_zi}>>> OpenCode 日志（最近100行）${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
+            echo -e "${gl_zi}>>> 关闭密码访问（改为免密） ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            sudo journalctl -u opencode -n 100
+            if ! oc_has_proxy; then
+                log_error "未检测到免密代理，无法切换（请先按之前的方式部署 opencode-proxy）"
+                echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                break_end
+                continue
+            fi
+            if [ "$(oc_auth_state)" = "免密" ]; then
+                log_info "当前已是免密访问，无需重复操作"
+                echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                break_end
+                continue
+            fi
+            local confirm
+            read -r -p "$(echo -e "${gl_hong}关闭后，能访问 8456 的人都能直接操作 OpenCode（等同服务器权限），确认继续？(y/N) ${gl_bai}")" confirm
+            if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+                log_info "已取消操作"
+                echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                break_end
+                continue
+            fi
+            if oc_proxy_auth on; then
+                local code
+                code="$(oc_api_code)"
+                if [ "$code" = "200" ]; then
+                    log_ok "已关闭密码访问，浏览器可直接进入"
+                else
+                    log_warn "凭据头已注入，但 /api/info 返回 ${code:-无响应}，请查看代理日志"
+                fi
+            else
+                log_error "关闭密码访问失败"
+            fi
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
         8)
             echo -e ""
+            echo -e "${gl_zi}>>> 开启密码访问 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            if ! oc_has_proxy; then
+                log_error "未检测到免密代理，无法切换（请先按之前的方式部署 opencode-proxy）"
+                echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                break_end
+                continue
+            fi
+            if [ "$(oc_auth_state)" = "需要密码" ]; then
+                log_info "当前已是密码访问，如需修改密码请直接输入新密码（见下）"
+            fi
+            local cur_pw new_pw code
+            cur_pw="$(oc_unit_password)"
+            if [ -z "$cur_pw" ]; then
+                cur_pw="$(openssl rand -hex 12 2>/dev/null || date +%s%N | sha256sum | cut -c1-24)"
+                oc_write_password "$cur_pw" || {
+                    log_error "写入密码失败，已中止"
+                    echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                    break_end
+                    continue
+                }
+                sudo systemctl restart opencode 2>/dev/null
+                sleep_fractional 2
+            fi
+            read -r -p "$(echo -e "${gl_bai}新的访问密码（回车沿用 ${gl_huang}${cur_pw}${gl_bai}）: ")" new_pw
+            if [ -n "$new_pw" ]; then
+                if oc_write_password "$new_pw"; then
+                    cur_pw="$new_pw"
+                    sudo systemctl restart opencode 2>/dev/null
+                    sleep_fractional 2
+                    log_ok "访问密码已更新"
+                else
+                    log_error "写入新密码失败，继续使用原密码"
+                fi
+            fi
+            if oc_proxy_auth off; then
+                code="$(oc_api_code)"
+                if [ "$code" = "401" ]; then
+                    log_ok "已开启密码访问"
+                    echo -e "用户名：${gl_lv}opencode${gl_bai}"
+                    echo -e "密码：${gl_lv}${cur_pw}${gl_bai}"
+                    echo -e "提示：浏览器打开入口会进入 OpenCode 登录页，输入上面这组凭据"
+                else
+                    log_warn "凭据头已移除，但 /api/info 返回 ${code:-无响应}，请查看代理日志"
+                fi
+            else
+                log_error "开启密码访问失败"
+            fi
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            break_end
+            ;;
+        9)
+            echo -e ""
+            echo -e "${gl_zi}>>> OpenCode 日志 ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            local log_lines
+            read -r -p "$(echo -e "${gl_bai}显示最近多少行（默认 100）： ")" log_lines
+            [[ "$log_lines" =~ ^[0-9]+$ ]] || log_lines=100
+            sudo journalctl -u opencode -n "$log_lines" --no-pager 2>/dev/null
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            break_end
+            ;;
+        10)
+            echo -e ""
             echo -e "${gl_zi}>>> 实时跟踪 OpenCode 日志（按 Ctrl+C 退出）${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             sudo journalctl -u opencode -f
+            echo ""
+            log_info "已退出日志跟踪"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
             break_end
             ;;
         66)
-            bash <(curl -sL gitee.com/meimolihan/cmdbox/raw/master/sh/lx_install_opencode.sh)
+            echo -e ""
+            echo -e "${gl_zi}>>> 安装 OpenCode ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            local tmp_install="/tmp/lx_install_opencode.$$.sh"
+            if ! curl -fsSL --max-time 60 -o "$tmp_install" "https://gitee.com/meimolihan/cmdbox/raw/master/sh/lx_install_opencode.sh" || [ ! -s "$tmp_install" ]; then
+                rm -f "$tmp_install"
+                log_error "安装脚本下载失败，请检查网络后重试"
+                echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                break_end
+                continue
+            fi
+            bash "$tmp_install"
+            rm -f "$tmp_install"
+            oc_repair_unit
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            break_end
             ;;
         99)
-            bash <(curl -sL gitee.com/meimolihan/cmdbox/raw/master/sh/lx_uninstall_opencode.sh)
+            echo -e ""
+            echo -e "${gl_zi}>>> 卸载 OpenCode ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            local confirm_un
+            read -r -p "$(echo -e "${gl_hong}卸载后会话与配置将保留，确认继续？(y/N) ${gl_bai}")" confirm_un
+            if [[ ! "$confirm_un" =~ ^[Yy]$ ]]; then
+                log_info "已取消卸载"
+                echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                break_end
+                continue
+            fi
+            local tmp_uninstall="/tmp/lx_uninstall_opencode.$$.sh"
+            if ! curl -fsSL --max-time 60 -o "$tmp_uninstall" "https://gitee.com/meimolihan/cmdbox/raw/master/sh/lx_uninstall_opencode.sh" || [ ! -s "$tmp_uninstall" ]; then
+                rm -f "$tmp_uninstall"
+                log_error "卸载脚本下载失败，请检查网络后重试"
+                echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+                break_end
+                continue
+            fi
+            bash "$tmp_uninstall"
+            rm -f "$tmp_uninstall"
+            if oc_has_proxy; then
+                sudo systemctl disable --now opencode-proxy 2>/dev/null
+                sudo rm -f /etc/systemd/system/opencode-proxy.service /etc/opencode-proxy/nginx.conf /run/opencode-proxy.pid
+                sudo systemctl daemon-reload
+                log_ok "已一并清理 OpenCode 免密代理"
+            fi
+            echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
+            break_end
             ;;
         0)
             proj_mgmt_tool
@@ -2737,15 +3118,15 @@ echo -e "${gl_bufan}3.  ${gl_bai}重启 2Panel         ${gl_bufan}4.  ${gl_bai}�
             bash -c "$(curl -sSL ${INSTALL_SCRIPT_URL})"
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) "/vol2/1000/file/backup/2panel-backup" 6
+            run_remote_script ${BACKUP_SCRIPT_URL} "/vol2/1000/file/backup/2panel-backup" 6
             break_end
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL}) /vol2/1000/file/backup/2panel-backup
+            run_remote_script ${RECOVER_SCRIPT_URL} /vol2/1000/file/backup/2panel-backup
             break_end
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             ;;
         0)
             proj_mgmt_tool
@@ -3286,74 +3667,13 @@ EOF
 }
 
 fan_files_show_service_url() {
-    local service="${1:-fan-files}"
-    local url=""
-    local port=""
-    local ip
-    ip=$(hostname -I 2>/dev/null | awk '{print $1}')
-    [ -z "$ip" ] && ip=$(ip route get 1 2>/dev/null | awk '{print $7}' | head -1)
-    [ -z "$ip" ] && ip=$(ifconfig | grep -Eo 'inet (addr:)?([0-9]*\.){3}[0-9]*' | grep -Eo '([0-9]*\.){3}[0-9]*' | grep -v '127.0.0.1' | head -1)
-    [ -z "$ip" ] && ip="127.0.0.1"
-    port=$(journalctl -u "$service" --no-pager -n 200 -o cat 2>/dev/null \
-        | grep -E 'fan-files 启动于 :[0-9]+' \
-        | grep -oE ':[0-9]+$' | sed 's/^://' | head -1)
-    if [ -z "$port" ];then
-        local exec_cmd
-        exec_cmd=$(systemctl show -p ExecStart "$service" 2>/dev/null | cut -d= -f2-)
-        port=$(echo "$exec_cmd" | grep -oE ' -{1,2}port[ =]+[0-9]+' | grep -oE '[0-9]+' | head -1)
-    fi
-    if [ -z "$port" ] && command -v ss >/dev/null 2>&1;then
-        local pid
-        pid=$(systemctl show -p MainPID "$service" 2>/dev/null | cut -d= -f2-)
-        if [[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 0 ]];then
-            port=$(ss -tlnp 2>/dev/null | grep ",pid=$pid," | grep -oE ':[0-9]+' | sed 's/^://' | head -1)
-        fi
-    fi
-    if [ -n "$port" ]; then
-        url="http://${ip}:${port}"
-    fi
-    if [ -n "$url" ]; then
-        echo -e "访问地址：${gl_lv}${url}${gl_bai}"
-    else
-        echo -e "访问地址：${gl_hong}无法获取访问地址${gl_bai}"
-        return 1
-    fi
+    # 复用通用实现，避免两套端口探测逻辑各自漂移
+    show_service_url "${1:-fan-files}"
 }
 
 fan_files_show_service_status() {
-    local service="${1:-fan-files}"
-    local alias_name="${2:-}"
-    local version=""
-    local ver_regex='\b(v[0-9]+\.[0-9]+\.[0-9]+|[0-9]+\.[0-9]+\.[0-9]+)\b'
-    service="$(svc_resolve_name "$service" "$alias_name")"
-    if command -v "$service" &>/dev/null; then
-        version=$("$service" --version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
-        [ -z "$version" ] && version=$("$service" version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
-    fi
-    if [ -z "$version" ]; then
-        local exec_path
-        exec_path=$(systemctl show -p ExecStart "$service" 2>/dev/null | cut -d= -f2 | awk '{print $1}')
-        if [ -n "$exec_path" ] && [ -x "$exec_path" ]; then
-            version=$("$exec_path" --version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
-            [ -z "$version" ] && version=$("$exec_path" version 2>/dev/null | grep -vE '[_#]{3,}' | grep -oE "$ver_regex" | head -1)
-        fi
-    fi
-    if [ -z "$version" ] && command -v journalctl &>/dev/null; then
-        version=$(journalctl -u "$service" --no-pager -n 50 -o cat 2>/dev/null | grep -oE "$ver_regex" | head -1)
-    fi
-    if [[ ! "$version" =~ $ver_regex ]]; then
-        version=""
-    fi
-    if svc_running "$service"; then
-        echo -e "运行状态：${gl_lv}$service 正在运行${gl_bai}"
-    else
-        echo -e "运行状态：${gl_hong}$service 未运行${gl_bai}"
-    fi
-    if [ -n "$version" ]; then
-        echo -e "版本信息：${gl_huang}$version${gl_bai}"
-    else
-        echo -e "版本信息：${gl_huang}无法获取${gl_bai}"
-    fi
+    # 复用通用实现，避免两套版本探测逻辑各自漂移
+    show_service_status "${1:-fan-files}" "${2:-}"
 }
 
 manage_fan_files() {
@@ -3468,17 +3788,17 @@ manage_fan_files() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) 6
+            run_remote_script ${BACKUP_SCRIPT_URL} 6
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL})
+            run_remote_script ${RECOVER_SCRIPT_URL}
             break_end
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -3612,7 +3932,7 @@ manage_fan_shop() {
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -3745,7 +4065,7 @@ manage_fan_reubah() {
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -4014,17 +4334,17 @@ manage_fan_video_dl() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) "/var/lib/fan-video-dl/backup" 6
+            run_remote_script ${BACKUP_SCRIPT_URL} "/var/lib/fan-video-dl/backup" 6
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL}) "/var/lib/fan-video-dl/backup"
+            run_remote_script ${RECOVER_SCRIPT_URL} "/var/lib/fan-video-dl/backup"
             break_end
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL}) -y
+            run_remote_script ${UNINSTALL_SCRIPT_URL} -y
             break_end
             continue
             ;;
@@ -4157,7 +4477,7 @@ manage_fan_video_ct() {
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL}) -y
+            run_remote_script ${UNINSTALL_SCRIPT_URL} -y
             break_end
             continue
             ;;
@@ -4293,12 +4613,12 @@ manage_fan_webssh() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) "/var/lib/fan-webssh/backup" 6
+            run_remote_script ${BACKUP_SCRIPT_URL} "/var/lib/fan-webssh/backup" 6
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL}) "/var/lib/fan-webssh/backup"
+            run_remote_script ${RECOVER_SCRIPT_URL} "/var/lib/fan-webssh/backup"
             break_end
             continue
             ;;
@@ -4453,12 +4773,12 @@ manage_fan_imagehost() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) "/vol2/1000/file/backup/fan-imagehost-backup" 6
+            run_remote_script ${BACKUP_SCRIPT_URL} "/vol2/1000/file/backup/fan-imagehost-backup" 6
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL}) "/vol2/1000/file/backup/fan-imagehost-backup"
+            run_remote_script ${RECOVER_SCRIPT_URL} "/vol2/1000/file/backup/fan-imagehost-backup"
             break_end
             continue
             ;;
@@ -4638,7 +4958,7 @@ manage_fan_panel() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL})
+            run_remote_script ${BACKUP_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -4646,7 +4966,7 @@ manage_fan_panel() {
             local latest_backup
             latest_backup=$(ls -t ./fan-panel-backup-*.tar.gz 2>/dev/null | head -1)
             if [ -n "${latest_backup}" ]; then
-                bash <(curl -sL ${RECOVER_SCRIPT_URL}) "${latest_backup}"
+                run_remote_script ${RECOVER_SCRIPT_URL} "${latest_backup}"
             else
                 log_error "当前目录未找到 fan-panel-backup-*.tar.gz 备份文件"
             fi
@@ -4654,7 +4974,7 @@ manage_fan_panel() {
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -4787,7 +5107,7 @@ echo -e "${gl_bufan}5.  ${gl_bai}查看开机自启状态       ${gl_bufan}6.  $
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -4923,17 +5243,17 @@ manage_fan_nginx() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL}) "/var/lib/fan-nginx/backup" 6
+            run_remote_script ${BACKUP_SCRIPT_URL} "/var/lib/fan-nginx/backup" 6
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL}) "/var/lib/fan-nginx/backup"
+            run_remote_script ${RECOVER_SCRIPT_URL} "/var/lib/fan-nginx/backup"
             break_end
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -5066,7 +5386,7 @@ manage_fan_video_tr() {
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -5404,7 +5724,7 @@ manage_fan_panel() {
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL})
+            run_remote_script ${BACKUP_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -5412,7 +5732,7 @@ manage_fan_panel() {
             local latest_backup
             latest_backup=$(ls -t ./fan-panel-backup-*.tar.gz 2>/dev/null | head -1)
             if [ -n "${latest_backup}" ]; then
-                bash <(curl -sL ${RECOVER_SCRIPT_URL}) "${latest_backup}"
+                run_remote_script ${RECOVER_SCRIPT_URL} "${latest_backup}"
             else
                 log_error "当前目录未找到 fan-panel-backup-*.tar.gz 备份文件"
             fi
@@ -5420,7 +5740,7 @@ manage_fan_panel() {
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -5553,7 +5873,7 @@ echo -e "${gl_bufan}5.  ${gl_bai}查看开机自启状态       ${gl_bufan}6.  $
             continue
             ;;
         99)
-            bash <(curl -sSL ${UNINSTALL_SCRIPT_URL})
+            run_remote_script ${UNINSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -5675,17 +5995,17 @@ manage_fan_md() {
             break_end
             ;;
         66)
-            bash <(curl -sL ${INSTALL_SCRIPT_URL})
+            run_remote_script ${INSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
         77)
-            bash <(curl -sL ${BACKUP_SCRIPT_URL})
+            run_remote_script ${BACKUP_SCRIPT_URL}
             break_end
             continue
             ;;
         88)
-            bash <(curl -sL ${RECOVER_SCRIPT_URL})
+            run_remote_script ${RECOVER_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -5808,7 +6128,7 @@ manage_cmdbox() {
             break_end
             ;;
         66)
-            bash <(curl -sL ${INSTALL_SCRIPT_URL})
+            run_remote_script ${INSTALL_SCRIPT_URL}
             break_end
             continue
             ;;
@@ -6294,7 +6614,7 @@ manage_gitea_tea() {
             echo -e ""
             echo -e "${gl_zi}>>> 部署/升级 Gitea ${gl_hong}.${gl_huang}.${gl_lv}.${gl_bai}"
             echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
-            bash <(curl -sL gitee.com/meimolihan/cmdbox/raw/master/sh/dc_inst_gitea.sh) \
+            run_remote_script gitee.com/meimolihan/cmdbox/raw/master/sh/dc_inst_gitea.sh \
                 "$GITEA_WEB_PORT" "$GITEA_SSH_PORT" "$GITEA_COMPOSE_DIR"
             break_end
             ;;
@@ -7897,7 +8217,7 @@ REMOTE
 proj_mgmt_tool() {
     while true; do
         clear
-        echo -e "${gl_zi}>>> 个人项目管理 - ${gl_huang}666 ${gl_zi}更新脚本 - ${gl_huang}777 ${gl_zi}克隆项目${gl_bai}"
+        echo -e "${gl_zi}>>> 个人项目管理 - ${gl_huang}666 ${gl_zi}更新脚本 - ${gl_huang}777 ${gl_zi}克隆项目 - ${gl_huang}v${SCRIPT_VERSION}${gl_bai}"
         echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
 
         local bin_run=0 bin_stop=0
@@ -8394,5 +8714,12 @@ proj_mgmt_tool() {
         esac
     done
 }
+
+case "${1:-}" in
+-v | --version)
+    echo "fan-script v${SCRIPT_VERSION}"
+    exit 0
+    ;;
+esac
 
 proj_mgmt_tool
