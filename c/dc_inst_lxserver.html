@@ -32,7 +32,7 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="dc_inst_lxserver 命令">
     <meta name="twitter:description" content="Compose 部署 落雪音乐服务 - 最专业的命令大全，值得收藏的命令速查手册。">
-    <link rel="stylesheet" type="text/css" href="../css/index.css?v=3644f1858ef75c1a">
+    <link rel="stylesheet" type="text/css" href="../css/index.css?v=3644f185146436a8">
     <!-- WOW.js 动画依赖 -->
     <link rel="stylesheet" type="text/css" href="../assets/animate.min.css">
     <!-- 跳转到主内容（无障碍） -->
@@ -146,7 +146,7 @@
         color: #c9d1d9 !important;
       }
     </style>
-    <script src="../js/dt.js?v=3644f1858ef75c1a"></script>
+    <script src="../js/dt.js?v=3644f185146436a8"></script>
     <!-- 壁纸切换功能 -->
     <style>
       /* 壁纸背景层 - 独立 fixed 层解决移动端 background-attachment:fixed bug */
@@ -1102,7 +1102,7 @@ function syncWallpaperUI(isOn) {
       </div>
   </div>
 </div>
-<script type="text/javascript" src="../js/copy-to-clipboard.js?v=3644f1858ef75c1a"></script>
+<script type="text/javascript" src="../js/copy-to-clipboard.js?v=3644f185146436a8"></script>
 
 <style>
 /* 壁纸模式详情页 - body 顶部间距 */
@@ -1275,7 +1275,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 <ul>
   <li><strong>🌐 <code>LX Sync Server</code> 官网地址：<a href="https://xcq0607.github.io/lxserver/" title="LXServer 文档">https://xcq0607.github.io/lxserver/</a></strong></li>
   <li><strong>🐱 <code>GitHub</code> 项目地址：<a href="https://github.com/XCQ0607/lxserver" title="GitHub 代码托管平台">https://github.com/XCQ0607/lxserver</a></strong></li>
-  <li><strong>🐋 <code>Docker</code> 镜像地址：<a href="https://github.com/XCQ0607/lxserver/pkgs/container/lxserver" title="GHCR 镜像地址">ghcr.io/xcq0607/lxserver:latest</a></strong></li>
+  <li><strong>🐋 <code>Docker</code> 镜像地址：<a href="https://github.com/XCQ0607/lxserver/pkgs/container/lxserver" title="GHCR 镜像地址">ghcr.nju.edu.cn/xcq0607/lxserver:latest</a></strong></li>
 </ul>
 <h2 id="效果预览"><a class="anchor" aria-hidden="true" tabindex="-1" href="#效果预览"><span class="octicon octicon-link"></span></a>效果预览</h2>
 <p>
@@ -1316,7 +1316,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
     </tr>
     <tr>
       <td>镜像地址</td>
-      <td>ghcr.io/xcq0607/lxserver:latest</td>
+      <td>ghcr.nju.edu.cn/xcq0607/lxserver:latest</td>
     </tr>
     <tr>
       <td>映射端口</td>
@@ -1429,7 +1429,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 <h3 id="注意事项"><a class="anchor" aria-hidden="true" tabindex="-1" href="#注意事项"><span class="octicon octicon-link"></span></a>注意事项</h3>
 <ul>
   <li>脚本需要 root 权限或 sudo 权限来安装依赖和配置防火墙</li>
-  <li>镜像来自 GHCR（<code>ghcr.io/xcq0607/lxserver:latest</code>），国内网络拉取失败时可先配置镜像加速或手动拉取后重跑脚本</li>
+  <li>镜像来自 GHCR（<code>ghcr.nju.edu.cn/xcq0607/lxserver:latest</code>），国内网络拉取失败时可先配置镜像加速或手动拉取后重跑脚本</li>
   <li>默认端口为 <code>9527</code>，映射容器内的 <code>9527</code> 端口；如宿主机端口被占用，脚本会自动分配相邻空闲端口</li>
   <li>默认开启 Web 播放器密码验证（<code>ENABLE_WEBPLAYER_AUTH: "true"</code>），管理员密码与播放器密码默认均为 <code>password</code>，部署后请及时修改密码</li>
   <li><code>./server</code> 挂载到容器 <code>/server/data</code>，其下的 <code>./server/cache</code>、<code>./server/music</code> 分别单独挂载到 <code>/server/cache</code>、<code>/server/music</code>，请勿删除 <code>server/</code> 目录以免丢失数据与本地音乐</li>
@@ -1448,7 +1448,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 </span><span class="code-line line-number" line="9">  <span class="token parameter variable">-v</span> ./server:/server/data <span class="token punctuation">\</span>
 </span><span class="code-line line-number" line="10">  <span class="token parameter variable">-v</span> ./server/cache:/server/cache <span class="token punctuation">\</span>
 </span><span class="code-line line-number" line="11">  <span class="token parameter variable">-v</span> ./server/music:/server/music <span class="token punctuation">\</span>
-</span><span class="code-line line-number" line="12">  ghcr.io/xcq0607/lxserver:latest
+</span><span class="code-line line-number" line="12">  ghcr.nju.edu.cn/xcq0607/lxserver:latest
 </span></code><div onclick="copied(this)" data-code="docker run -d \
   --name lxserver \
   --restart unless-stopped \
@@ -1460,7 +1460,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
   -v ./server:/server/data \
   -v ./server/cache:/server/cache \
   -v ./server/music:/server/music \
-  ghcr.io/xcq0607/lxserver:latest
+  ghcr.nju.edu.cn/xcq0607/lxserver:latest
 " class="copied" style="opacity:1!important;visibility:visible!important;display:flex!important;"><svg class="octicon-copy" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"></path><path fill-rule="evenodd" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"></path></svg><svg class="octicon-check" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"></path></svg></div></pre>
 <h2 id="脚本源码"><a class="anchor" aria-hidden="true" tabindex="-1" href="#脚本源码"><span class="octicon octicon-link"></span></a>脚本源码</h2>
 <pre class="language-bash"><code class="language-bash code-highlight"><span class="code-line line-number" line="1"><span class="token shebang important">#!/bin/bash</span>
@@ -1480,7 +1480,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 </span><span class="code-line line-number" line="15"><span class="token assign-left variable">DEFAULT_CONTAINER_NAME</span><span class="token operator">=</span><span class="token string">"lxserver"</span>
 </span><span class="code-line line-number" line="16">
 </span><span class="code-line line-number" line="17"><span class="token comment"># 镜像地址</span>
-</span><span class="code-line line-number" line="18"><span class="token assign-left variable">DEFAULT_IMAGE</span><span class="token operator">=</span><span class="token string">"ghcr.io/xcq0607/lxserver:latest"</span>
+</span><span class="code-line line-number" line="18"><span class="token assign-left variable">DEFAULT_IMAGE</span><span class="token operator">=</span><span class="token string">"ghcr.nju.edu.cn/xcq0607/lxserver:latest"</span>
 </span><span class="code-line line-number" line="19">
 </span><span class="code-line line-number" line="20"><span class="token comment"># 容器内服务端口（与原始配置保持一致）</span>
 </span><span class="code-line line-number" line="21"><span class="token assign-left variable">DEFAULT_CONTAINER_PORT</span><span class="token operator">=</span><span class="token string">"9527"</span>
@@ -1887,7 +1887,7 @@ DEFAULT_PORT=&#x22;9527&#x22;
 DEFAULT_CONTAINER_NAME=&#x22;lxserver&#x22;
 
 # 镜像地址
-DEFAULT_IMAGE=&#x22;ghcr.io/xcq0607/lxserver:latest&#x22;
+DEFAULT_IMAGE=&#x22;ghcr.nju.edu.cn/xcq0607/lxserver:latest&#x22;
 
 # 容器内服务端口（与原始配置保持一致）
 DEFAULT_CONTAINER_PORT=&#x22;9527&#x22;
@@ -2280,9 +2280,9 @@ deploy_lxserver &#x22;$@&#x22;
 " class="copied" style="opacity:1!important;visibility:visible!important;display:flex!important;"><svg class="octicon-copy" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"></path><path fill-rule="evenodd" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"></path></svg><svg class="octicon-check" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"></path></svg></div></pre>
 <h2 id="一键完全卸载命令"><a class="anchor" aria-hidden="true" tabindex="-1" href="#一键完全卸载命令"><span class="octicon octicon-link"></span></a>一键完全卸载命令</h2>
 <pre class="language-bash"><code class="language-bash code-highlight"><span class="code-line line-number" line="1"><span class="token comment"># 停止并删除容器 + 删除镜像 + 删除部署目录(按需修改)</span>
-</span><span class="code-line line-number" line="2"><span class="token function">docker</span> <span class="token function">rm</span> <span class="token parameter variable">-f</span> lxserver <span class="token operator">&#x26;&#x26;</span> <span class="token function">docker</span> rmi <span class="token parameter variable">-f</span> ghcr.io/xcq0607/lxserver:latest <span class="token operator">&#x26;&#x26;</span> <span class="token function">rm</span> <span class="token parameter variable">-rf</span> /vol1/1000/compose/lxserver
+</span><span class="code-line line-number" line="2"><span class="token function">docker</span> <span class="token function">rm</span> <span class="token parameter variable">-f</span> lxserver <span class="token operator">&#x26;&#x26;</span> <span class="token function">docker</span> rmi <span class="token parameter variable">-f</span> ghcr.nju.edu.cn/xcq0607/lxserver:latest <span class="token operator">&#x26;&#x26;</span> <span class="token function">rm</span> <span class="token parameter variable">-rf</span> /vol1/1000/compose/lxserver
 </span></code><div onclick="copied(this)" data-code="# 停止并删除容器 + 删除镜像 + 删除部署目录(按需修改)
-docker rm -f lxserver &#x26;&#x26; docker rmi -f ghcr.io/xcq0607/lxserver:latest &#x26;&#x26; rm -rf /vol1/1000/compose/lxserver
+docker rm -f lxserver &#x26;&#x26; docker rmi -f ghcr.nju.edu.cn/xcq0607/lxserver:latest &#x26;&#x26; rm -rf /vol1/1000/compose/lxserver
 " class="copied" style="opacity:1!important;visibility:visible!important;display:flex!important;"><svg class="octicon-copy" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"></path><path fill-rule="evenodd" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"></path></svg><svg class="octicon-check" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" height="12" width="12"><path fill-rule="evenodd" d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"></path></svg></div></pre>
 <pre class="language-bash"><code class="language-bash code-highlight"><span class="code-line line-number" line="1"><span class="token comment"># 彻底清理指定 Compose 项目（停容器、删镜像、删目录）</span>
 </span><span class="code-line line-number" line="2"><span class="token function">bash</span> <span class="token operator">&#x3C;</span><span class="token punctuation">(</span><span class="token function">curl</span> <span class="token parameter variable">-sL</span> <span class="token punctuation">..</span>/sh/compose_purge_dir.sh<span class="token punctuation">)</span> /vol1/1000/compose/lxserver
@@ -2539,7 +2539,7 @@ function copied(target, str) {
 </div>
 
 
-<script src="../js/post-toc.js?v=3644f1858ef75c1a"></script>
+<script src="../js/post-toc.js?v=3644f185146436a8"></script>
 
 <!-- Cmdbox 命令搜索引擎：https://github.com/meimolihan/cmdbox -->
 <div class="footer ">
@@ -2722,8 +2722,8 @@ function copied(target, str) {
   </div>
 </div>
 
-<script type="text/javascript" src="../js/index.js?v=3644f1858ef75c1a"></script>
-<script type="text/javascript" src="../js/enhance.js?v=3644f1858ef75c1a"></script>
+<script type="text/javascript" src="../js/index.js?v=3644f185146436a8"></script>
+<script type="text/javascript" src="../js/enhance.js?v=3644f185146436a8"></script>
 <!-- WOW.js 滚动动画 -->
 <script type="text/javascript" src="../assets/wow.min.js"></script>
 <script>
@@ -2740,7 +2740,7 @@ function copied(target, str) {
 </script>
 <!-- 页脚版本号 -->
 <div class="footer-version">
-  <span>CmdBox v2.3.9</span>
+  <span>CmdBox v2.4.0</span>
 </div>
 </body>
 </html>

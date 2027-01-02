@@ -15,7 +15,7 @@ DEFAULT_PORT="9527"
 DEFAULT_CONTAINER_NAME="lxserver"
 
 # 镜像地址
-DEFAULT_IMAGE="ghcr.io/xcq0607/lxserver:latest"
+DEFAULT_IMAGE="ghcr.nju.edu.cn/xcq0607/lxserver:latest"
 
 # 容器内服务端口（与原始配置保持一致）
 DEFAULT_CONTAINER_PORT="9527"

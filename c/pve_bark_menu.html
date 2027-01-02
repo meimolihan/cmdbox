@@ -32,7 +32,7 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="pve_bark_menu 命令">
     <meta name="twitter:description" content="PVE Bark 通知管理菜单（pve_bark_inst） - 最专业的命令大全，值得收藏的命令速查手册。">
-    <link rel="stylesheet" type="text/css" href="../css/index.css?v=3644f1858ef75c1a">
+    <link rel="stylesheet" type="text/css" href="../css/index.css?v=3644f185146436a8">
     <!-- WOW.js 动画依赖 -->
     <link rel="stylesheet" type="text/css" href="../assets/animate.min.css">
     <!-- 跳转到主内容（无障碍） -->
@@ -146,7 +146,7 @@
         color: #c9d1d9 !important;
       }
     </style>
-    <script src="../js/dt.js?v=3644f1858ef75c1a"></script>
+    <script src="../js/dt.js?v=3644f185146436a8"></script>
     <!-- 壁纸切换功能 -->
     <style>
       /* 壁纸背景层 - 独立 fixed 层解决移动端 background-attachment:fixed bug */
@@ -1102,7 +1102,7 @@ function syncWallpaperUI(isOn) {
       </div>
   </div>
 </div>
-<script type="text/javascript" src="../js/copy-to-clipboard.js?v=3644f1858ef75c1a"></script>
+<script type="text/javascript" src="../js/copy-to-clipboard.js?v=3644f185146436a8"></script>
 
 <style>
 /* 壁纸模式详情页 - body 顶部间距 */
@@ -1240,7 +1240,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
   <li>状态总览：显示 PVE 实例数、配置文件状态、本地脚本状态、Bark 服务地址与脱敏后的 Key</li>
   <li>一键安装：本地 <code>cat</code> 创建 <code>/usr/local/bin/pve_bark_inst.sh</code>，可选立即运行进行配置</li>
   <li>一键卸载：删除本地已安装的检查脚本（不删除配置文件）</li>
-  <li>配置管理：编辑或删除 <code>/root/.mobufan/bark.env</code>（与 compose_bark / docker_bark 共用）</li>
+  <li>配置管理：编辑或删除 <code>/root/.mobufan/bark/pve_bark.env</code>（与 compose_bark / docker_bark 共用）</li>
   <li>计划任务：添加/删除 crontab 定时巡检任务（带标记，避免重复）</li>
   <li>一键测试：选择 <code>7</code> 立即执行已安装的检查脚本（<code>*_bark_inst.sh</code>）</li>
 </ul>
@@ -1289,7 +1289,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 </table>
 <h3 id="配置文件"><a class="anchor" aria-hidden="true" tabindex="-1" href="#配置文件"><span class="octicon octicon-link"></span></a>配置文件</h3>
 <ul>
-  <li>配置路径：<code>/root/.mobufan/bark.env</code>（与 <code>compose_bark_menu.sh</code>、<code>docker_bark_menu.sh</code> 共用）</li>
+  <li>配置路径：<code>/root/.mobufan/bark/pve_bark.env</code>（与 <code>compose_bark_menu.sh</code>、<code>docker_bark_menu.sh</code> 共用）</li>
   <li>配置项：<code>BARK_SERVER</code>、<code>BARK_KEY</code>、<code>BARK_ICON</code>、<code>COMPOSE_DIR</code></li>
 </ul>
 <h3 id="注意事项"><a class="anchor" aria-hidden="true" tabindex="-1" href="#注意事项"><span class="octicon octicon-link"></span></a>注意事项</h3>
@@ -1432,7 +1432,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 </span><span class="code-line line-number" line="129"><span class="token comment"># ==== BOILERPLATE:END ====</span>
 </span><span class="code-line line-number" line="130">
 </span><span class="code-line line-number" line="131"><span class="token comment"># ====================== 配置 ======================</span>
-</span><span class="code-line line-number" line="132"><span class="token assign-left variable">BARK_ENV_FILE_DEFAULT</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BARK_ENV_FILE_DEFAULT<span class="token operator">:-</span><span class="token operator">/</span>root<span class="token operator">/</span>.mobufan<span class="token operator">/</span>bark.env}</span>"</span>
+</span><span class="code-line line-number" line="132"><span class="token assign-left variable">BARK_ENV_FILE_DEFAULT</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BARK_ENV_FILE_DEFAULT<span class="token operator">:-</span><span class="token operator">/</span>root<span class="token operator">/</span>.mobufan<span class="token operator">/</span>bark<span class="token operator">/</span>pve_bark.env}</span>"</span>
 </span><span class="code-line line-number" line="133"><span class="token assign-left variable">BARK_SCRIPT_LOCAL</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BARK_SCRIPT_LOCAL<span class="token operator">:-</span><span class="token operator">/</span>usr<span class="token operator">/</span>local<span class="token operator">/</span>bin<span class="token operator">/</span>pve_bark_inst.sh}</span>"</span>
 </span><span class="code-line line-number" line="134">
 </span><span class="code-line line-number" line="135"><span class="token assign-left variable">BARK_CRON_MARK</span><span class="token operator">=</span><span class="token string">"# cmdbox-pve-bark-status"</span>
@@ -1541,7 +1541,7 @@ customElements.define('markdown-style', MarkdownStyle);</script><markdown-style 
 </span></span><span class="code-line line-number" line="238"><span class="token string">set -uo pipefail
 </span></span><span class="code-line line-number" line="239"><span class="token string">
 </span></span><span class="code-line line-number" line="240"><span class="token string">BARK_SERVER_DEFAULT="</span><span class="token variable">${BARK_SERVER_DEFAULT<span class="token operator">:-</span>https<span class="token operator">:</span><span class="token operator">/</span><span class="token operator">/</span>api.day.app}</span><span class="token string">"
-</span></span><span class="code-line line-number" line="241"><span class="token string">BARK_ENV_FILE_DEFAULT="</span><span class="token variable">${BARK_ENV_FILE_DEFAULT<span class="token operator">:-</span><span class="token operator">/</span>root<span class="token operator">/</span>.mobufan<span class="token operator">/</span>bark.env}</span><span class="token string">"
+</span></span><span class="code-line line-number" line="241"><span class="token string">BARK_ENV_FILE_DEFAULT="</span><span class="token variable">${BARK_ENV_FILE_DEFAULT<span class="token operator">:-</span><span class="token operator">/</span>root<span class="token operator">/</span>.mobufan<span class="token operator">/</span>bark<span class="token operator">/</span>pve_bark.env}</span><span class="token string">"
 </span></span><span class="code-line line-number" line="242"><span class="token string">GROUP_NAME_DEFAULT="</span><span class="token variable">${GROUP_NAME_DEFAULT<span class="token operator">:-</span>pve-status}</span><span class="token string">"
 </span></span><span class="code-line line-number" line="243"><span class="token string">PVE_NODE="</span><span class="token variable">${PVE_NODE<span class="token operator">:-</span>$(hostname -s 2><span class="token operator">/</span>dev<span class="token operator">/</span>null || hostname)}</span><span class="token string">"
 </span></span><span class="code-line line-number" line="244"><span class="token string">
@@ -2418,7 +2418,7 @@ docker_compose_run() {
 # ==== BOILERPLATE:END ====
 
 # ====================== 配置 ======================
-BARK_ENV_FILE_DEFAULT=&#x22;${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}&#x22;
+BARK_ENV_FILE_DEFAULT=&#x22;${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/pve_bark.env}&#x22;
 BARK_SCRIPT_LOCAL=&#x22;${BARK_SCRIPT_LOCAL:-/usr/local/bin/pve_bark_inst.sh}&#x22;
 
 BARK_CRON_MARK=&#x22;# cmdbox-pve-bark-status&#x22;
@@ -2527,7 +2527,7 @@ install_bark_notify() {
 set -uo pipefail
 
 BARK_SERVER_DEFAULT=&#x22;${BARK_SERVER_DEFAULT:-https://api.day.app}&#x22;
-BARK_ENV_FILE_DEFAULT=&#x22;${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark.env}&#x22;
+BARK_ENV_FILE_DEFAULT=&#x22;${BARK_ENV_FILE_DEFAULT:-/root/.mobufan/bark/pve_bark.env}&#x22;
 GROUP_NAME_DEFAULT=&#x22;${GROUP_NAME_DEFAULT:-pve-status}&#x22;
 PVE_NODE=&#x22;${PVE_NODE:-$(hostname -s 2>/dev/null || hostname)}&#x22;
 
@@ -3472,7 +3472,7 @@ function copied(target, str) {
 </div>
 
 
-<script src="../js/post-toc.js?v=3644f1858ef75c1a"></script>
+<script src="../js/post-toc.js?v=3644f185146436a8"></script>
 
 <!-- Cmdbox 命令搜索引擎：https://github.com/meimolihan/cmdbox -->
 <div class="footer ">
@@ -3655,8 +3655,8 @@ function copied(target, str) {
   </div>
 </div>
 
-<script type="text/javascript" src="../js/index.js?v=3644f1858ef75c1a"></script>
-<script type="text/javascript" src="../js/enhance.js?v=3644f1858ef75c1a"></script>
+<script type="text/javascript" src="../js/index.js?v=3644f185146436a8"></script>
+<script type="text/javascript" src="../js/enhance.js?v=3644f185146436a8"></script>
 <!-- WOW.js 滚动动画 -->
 <script type="text/javascript" src="../assets/wow.min.js"></script>
 <script>
@@ -3673,7 +3673,7 @@ function copied(target, str) {
 </script>
 <!-- 页脚版本号 -->
 <div class="footer-version">
-  <span>CmdBox v2.3.9</span>
+  <span>CmdBox v2.4.0</span>
 </div>
 </body>
 </html>
